@@ -1,147 +1,121 @@
 <template>
-  <div class="min-h-screen bg-soft relative">
-    <!-- 顶部栏 -->
-    <header class="relative z-20">
-      <div class="max-w-3xl mx-auto px-4 py-3 flex items-center gap-2">
-        <img src="/logo.png" alt="点点开黑" class="w-9 h-9 object-contain rounded-xl shadow">
-        <div>
-          <h1 class="text-base font-bold text-accent leading-tight">考试中心</h1>
-          <p class="text-xs text-accent/60">{{ userName || '未登录' }} · UID: {{ uid || '-' }}</p>
-        </div>
+  <div class="mag-page">
+    <header class="mag-topbar">
+      <div class="mag-shell mag-topbar-inner">
+        <div class="mag-brand"><img src="/logo.png" alt="点点开黑" class="mag-logo"><span>点点开黑</span></div>
+        <div class="mag-user"><span>{{ userName || '学员' }}</span><small>UID {{ uid || '-' }}</small></div>
       </div>
     </header>
 
-    <!-- Tab 栏：考试科目 / 我的成绩 -->
-    <div class="tab-bar max-w-3xl mx-auto">
-      <button class="tab-item" :class="{ on: activeTab === 'subjects' }" @click="switchTab('subjects')">考试科目</button>
-      <button class="tab-item" :class="{ on: activeTab === 'grades' }" @click="switchTab('grades')">我的成绩</button>
-      <span class="tab-ink" :class="{ right: activeTab === 'grades' }"></span>
-    </div>
+    <main class="mag-shell exam-center-main">
+      <header class="exam-masthead">
+        <p>学习成果检验</p>
+        <h1 class="mag-serif">考试中心</h1>
+        <span>选择科目，完成考试后查看每题明细。</span>
+      </header>
 
-    <main class="max-w-3xl mx-auto px-4 py-5 relative z-10 pb-24">
+      <nav class="exam-tabs" aria-label="考试中心栏目">
+        <button type="button" :class="{ on: activeTab === 'subjects' }" :aria-current="activeTab === 'subjects' ? 'page' : undefined" @click="switchTab('subjects')">考试科目</button>
+        <button type="button" :class="{ on: activeTab === 'grades' }" :aria-current="activeTab === 'grades' ? 'page' : undefined" @click="switchTab('grades')">我的成绩</button>
+      </nav>
+
       <Transition name="tab-swap" mode="out-in">
-        <!-- ============ Tab 1：考试科目 ============ -->
         <div v-if="activeTab === 'subjects'" key="subjects">
-          <div v-if="loading" class="glass-card p-10 text-center text-gray-400 font-bold">加载中…</div>
+          <div v-if="loading" class="exam-notice">正在整理考试科目…</div>
+          <div v-else class="exam-issues">
+            <section v-for="pkg in packages" :key="pkg.id" class="exam-issue" :class="[`exam-${pkg.key}`, { 'has-chapters': pkg.chapter_mode }]">
+              <img :src="pkg.key === 'sister' ? '/img/pkg-sister-cutout.png' : '/img/pkg-trainer-cutout.png'" :alt="`${pkg.name}封面人物`" class="exam-figure">
+              <div class="exam-issue-copy">
+                <p class="exam-kicker">{{ pkg.name }} · {{ pkg.chapter_mode ? '逐章学习，逐章检验' : '资格检验' }}</p>
+                <h2 class="mag-serif">{{ pkg.exam_status.exam_name || pkg.name + '考试' }}</h2>
+                <p class="exam-rule">{{ pkg.chapter_mode ? `每章独立小考 · 60 分及格 · 挂科冷却 ${pkg.cooldown_days} 天` : `60 分及格 · 一次机会 · 挂科冷却 ${pkg.cooldown_days} 天` }}</p>
 
-          <div v-else class="space-y-4">
-            <!-- 考试卡：左文右人物抠图（与课包卡同款） -->
-            <div v-for="(pkg, i) in packages" :key="pkg.id"
-              class="exam-card anim-card relative rounded-3xl overflow-hidden border-2 transition-all"
-              :style="{ animationDelay: (i * 70) + 'ms' }"
-              :class="[pkg.key === 'sister' ? 'pkg-bg-sister' : 'pkg-bg-trainer',
-                       pkg.exam_status.status === 'ready' ? 'border-secondary shadow-xl shadow-secondary/20' : 'border-white/40']">
-              <img :src="pkg.key === 'sister' ? '/img/pkg-sister-cutout.png' : '/img/pkg-trainer-cutout.png'" :alt="pkg.name"
-                class="exam-figure">
-              <div class="relative z-10 p-4 sm:p-5">
-                <h2 class="text-base sm:text-lg font-extrabold leading-tight drop-shadow-sm"
-                  :class="pkg.key === 'sister' ? 'text-[#5b2a06]' : 'text-white'">{{ pkg.exam_status.exam_name || pkg.name + '考试' }}</h2>
-                <p class="text-xs mt-1"
-                  :class="pkg.key === 'sister' ? 'text-[#5b2a06]/60' : 'text-white/60'">60 分及格 · 一次机会 · 挂科冷却 {{ pkg.cooldown_days }} 天</p>
-
-                <div class="mt-3 exam-status">
-                  <!-- 已通过 -->
-                  <div v-if="pkg.exam_status.status === 'passed'" class="status-box status-pass">
-                    <div>
-                      <p class="font-extrabold text-success">已通过</p>
-                      <p class="text-xs text-gray-500 mt-0.5">{{ pkg.exam_status.exam_name }} · {{ pkg.exam_status.total_score }}/{{ pkg.exam_status.max_score }} 分</p>
+                <div v-if="pkg.chapter_mode" class="chapter-exam-list">
+                  <div v-for="chapter in requiredChapters(pkg)" :key="chapter.id" class="chapter-exam-row" :class="{ locked: !chapter.unlocked, passed: chapter.passed }">
+                    <div class="chapter-exam-copy">
+                      <strong>{{ chapter.title }}</strong>
+                      <small>{{ chapterExamStatus(chapter) }}</small>
                     </div>
-                    <span class="text-2xl font-extrabold text-success">{{ pkg.exam_status.percentage }}<span class="text-sm">分</span></span>
+                    <button v-if="chapter.exam_status.status === 'ready'" type="button" class="chapter-start" @click="startChapterExam(chapter)" :disabled="startingExam" :aria-label="`参加${chapter.title}考试`">
+                      {{ startingExam ? '进入中…' : '本章小考' }}
+                    </button>
+                    <button v-else type="button" class="chapter-wait" disabled>{{ chapterExamAction(chapter) }}</button>
                   </div>
-                  <!-- 冷却中 -->
-                  <div v-else-if="pkg.exam_status.status === 'cooldown'" class="status-box status-cool text-center">
-                    <p class="font-extrabold text-danger mb-1">上次未及格（{{ pkg.exam_status.last_percentage }}分）</p>
-                    <p class="text-sm text-gray-600">冷却剩余 <span class="font-extrabold text-danger tabular-nums">{{ cooldownText(pkg) }}</span></p>
+                </div>
+
+                <div v-else class="exam-status">
+                  <div v-if="pkg.exam_status.status === 'passed'" class="exam-passed">
+                    <div><strong>已通过</strong><span>{{ pkg.exam_status.total_score }}/{{ pkg.exam_status.max_score }} 分</span></div>
+                    <b>{{ pkg.exam_status.percentage }}<small>分</small></b>
                   </div>
-                  <!-- 可考 -->
-                  <button v-else-if="pkg.exam_status.status === 'ready'" @click="startExam(pkg)" :disabled="startingExam"
-                    class="w-full h-[52px] bg-gradient-to-r from-secondary to-amber-400 text-[#2A2140] text-lg font-extrabold rounded-2xl shadow-lg shadow-secondary/30 hover:scale-[1.01] active:scale-[0.99] transition-all disabled:opacity-60">
+                  <div v-else-if="pkg.exam_status.status === 'cooldown'" class="exam-cooldown">
+                    <strong>上次未及格（{{ pkg.exam_status.last_percentage }}分）</strong>
+                    <span>冷却剩余 {{ cooldownText(pkg) }}</span>
+                  </div>
+                  <button v-else-if="pkg.exam_status.status === 'ready'" type="button" class="exam-start" @click="startExam(pkg)" :disabled="startingExam">
                     {{ startingExam ? '正在进入…' : '开始考试' }}
                   </button>
-                  <!-- 未解锁 -->
-                  <button v-else disabled class="w-full h-[52px] bg-white/60 text-gray-500 font-bold rounded-2xl cursor-not-allowed">
+                  <button v-else type="button" class="exam-locked" disabled>
                     {{ pkg.chain_locked ? '需先通过姐妹团考试' : pkg.exam_status.status === 'no_exam' ? '考试未配置，请联系管理员' : `完成全部必修课后解锁（还差 ${pkg.exam_status.remaining_courses} 门）` }}
                   </button>
                 </div>
               </div>
-            </div>
+            </section>
 
-            <div class="glass-card p-4 text-center">
-              <p class="text-xs text-gray-400">考完出分后可在「我的成绩」查看每题明细</p>
-              <button @click="switchTab('grades')" class="mt-2 text-sm font-bold text-primary">查看我的成绩 →</button>
-            </div>
+            <aside class="grades-guide">
+              <p>考完出分后，可在「我的成绩」查看每题明细。</p>
+              <button type="button" @click="switchTab('grades')">查看我的成绩 <span>→</span></button>
+            </aside>
           </div>
         </div>
 
-        <!-- ============ Tab 2：我的成绩 ============ -->
-        <div v-else key="grades">
-          <div v-if="results === null" class="glass-card p-10 text-center text-gray-400 font-bold">加载中…</div>
-
-          <div v-else-if="results.length === 0" class="glass-card p-10 text-center">
-            <BookOpenIcon :size="48" color="#B39DF0" class="mx-auto mb-3" />
-            <p class="text-gray-400 text-sm font-bold">暂无考试记录</p>
-            <p class="text-xs text-gray-300 mt-1.5">去「考试科目」参加你的第一场考试吧</p>
-            <button @click="switchTab('subjects')"
-              class="mt-4 px-6 h-10 bg-gradient-to-r from-primary to-secondary text-white text-sm font-bold rounded-2xl shadow shadow-primary/25">
-              去考试科目
-            </button>
+        <div v-else key="grades" class="grades-section">
+          <div v-if="results === null" class="exam-notice">正在读取成绩…</div>
+          <div v-else-if="results.length === 0" class="exam-notice empty-grades">
+            <BookOpenIcon :size="38" aria-hidden="true" />
+            <h2 class="mag-serif">还没有考试记录</h2>
+            <p>去「考试科目」参加你的第一场考试。</p>
+            <button type="button" class="mag-primary" @click="switchTab('subjects')">去考试科目</button>
           </div>
-
-          <div v-else class="space-y-2.5">
-            <div v-for="(r, i) in results" :key="r.id"
-              class="result-row anim-card flex items-center justify-between p-4 rounded-2xl bg-white/85 border border-white/60 shadow-sm cursor-pointer"
-              :style="{ animationDelay: (i * 50) + 'ms' }"
-              @click="showQueryDetail(r)">
-              <div class="min-w-0">
-                <p class="font-bold text-gray-800 text-sm truncate">{{ r.exam_name || '未知试卷' }}</p>
-                <p class="text-xs text-gray-400 mt-0.5">{{ formatTime(r.created_at) }}</p>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="text-base font-extrabold tabular-nums" :class="r.percentage >= 60 ? 'text-success' : 'text-danger'">{{ r.percentage }}<span class="text-xs">分</span></span>
-                <span class="text-xs font-bold px-2 py-1 rounded-full" :class="r.percentage >= 60 ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'">{{ r.percentage >= 60 ? '及格' : '未及格' }}</span>
-              </div>
-            </div>
-            <p class="text-xs text-gray-400 text-center pt-1">点击记录可查看每题明细</p>
-            <p class="text-xs text-gray-300 text-center pb-2">已经到底啦</p>
+          <div v-else>
+            <div class="grades-heading"><h2 class="mag-serif">成绩档案</h2><span>{{ results.length }} 次考试</span></div>
+            <button v-for="r in results" :key="r.id" type="button" class="result-row" @click="showQueryDetail(r)">
+              <span class="result-copy"><strong>{{ r.exam_name || '未知试卷' }}</strong><small>{{ formatTime(r.created_at) }}</small></span>
+              <span class="result-score" :class="r.percentage >= 60 ? 'passed' : 'failed'">{{ r.percentage }}<small>分</small></span>
+              <span class="result-state" :class="r.percentage >= 60 ? 'passed' : 'failed'">{{ r.percentage >= 60 ? '及格' : '未及格' }}</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+            </button>
+            <p class="grades-hint">点击记录可查看每题明细</p>
           </div>
         </div>
       </Transition>
     </main>
 
-    <!-- 答题明细弹窗 -->
     <Transition name="fade-scale">
-      <div v-if="queryDetailResult" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[70] flex items-center justify-center p-4" @click.self="queryDetailResult = null">
-        <div class="bg-white rounded-3xl p-6 max-w-2xl w-full max-h-[85vh] overflow-y-auto shadow-2xl">
-          <div class="flex items-center justify-between mb-5">
-            <h3 class="text-lg font-bold text-gray-900">答题明细</h3>
-            <button @click="queryDetailResult = null" class="w-9 h-9 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors">×</button>
+      <div v-if="queryDetailResult" class="detail-overlay" @click.self="queryDetailResult = null">
+        <div class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+          <div class="detail-heading">
+            <h3 id="detail-title" class="mag-serif">答题明细</h3>
+            <button type="button" class="detail-close" @click="queryDetailResult = null" aria-label="关闭答题明细">×</button>
           </div>
-          <div class="mb-5 p-4 bg-gradient-to-r from-primary/5 to-secondary/5 rounded-2xl border border-primary/10">
-            <div class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-              <span><span class="text-gray-500">试卷：</span><span class="font-bold text-gray-900">{{ queryDetailResult.exam_name || '未知试卷' }}</span></span>
-              <span><span class="text-gray-500">总分：</span><span class="font-bold" :class="queryDetailResult.percentage >= 60 ? 'text-success' : 'text-danger'">{{ queryDetailResult.total_score }} / {{ queryDetailResult.max_score }}</span></span>
-              <span><span class="text-gray-500">正确率：</span><span class="font-bold">{{ queryDetailResult.percentage }}%</span></span>
-              <span><span class="text-gray-500">时间：</span><span class="font-bold">{{ formatTime(queryDetailResult.created_at) }}</span></span>
-            </div>
+          <div class="detail-summary">
+            <span><small>试卷</small><strong>{{ queryDetailResult.exam_name || '未知试卷' }}</strong></span>
+            <span><small>得分</small><strong :class="queryDetailResult.percentage >= 60 ? 'passed' : 'failed'">{{ queryDetailResult.total_score }} / {{ queryDetailResult.max_score }}</strong></span>
+            <span><small>正确率</small><strong>{{ queryDetailResult.percentage }}%</strong></span>
+            <span><small>时间</small><strong>{{ formatTime(queryDetailResult.created_at) }}</strong></span>
           </div>
-          <div v-if="queryDetailResult.details && queryDetailResult.details.length > 0" class="space-y-3">
-            <div v-for="(d, idx) in queryDetailResult.details" :key="idx" class="p-4 rounded-2xl border-2 transition-all" :class="d.is_correct ? 'border-success/30 bg-success/5' : 'border-danger/30 bg-danger/5'">
-              <div class="flex items-start justify-between mb-2">
-                <div class="flex-1">
-                  <span class="text-xs font-bold text-gray-400 mr-2">{{ idx + 1 }}.</span>
-                  <span class="text-sm font-bold text-gray-800">{{ d.title || '题目 ' + d.q_id }}</span>
-                </div>
-                <span class="text-xs px-2.5 py-1 rounded-full font-bold ml-2 shrink-0" :class="d.is_correct ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'">{{ d.is_correct ? '正确' : '错误' }}</span>
-              </div>
-              <div class="grid grid-cols-1 gap-2 text-sm pl-5">
-                <div><span class="text-gray-500">你的答案：</span><span class="font-bold break-all" :class="d.is_correct ? 'text-success' : 'text-danger'">{{ formatAnswerDisplay(d.user_answer) || '(未作答)' }}</span></div>
-                <div><span class="text-gray-500">正确答案：</span><span class="font-bold text-success break-all">{{ formatAnswerDisplay(d.correct_answer) || '-' }}</span></div>
-                <div v-if="d.key_points"><span class="text-gray-500">解析：</span><span class="text-gray-600 break-all whitespace-pre-wrap">{{ d.key_points }}</span></div>
-                <div v-if="d.feedback"><span class="text-gray-500">反馈：</span><span class="text-gray-600 break-all">{{ d.feedback }}</span></div>
-              </div>
-            </div>
+          <div v-if="queryDetailResult.details && queryDetailResult.details.length > 0" class="answer-list">
+            <article v-for="(d, idx) in queryDetailResult.details" :key="idx" class="answer-item" :class="d.is_correct ? 'correct' : 'wrong'">
+              <div class="answer-title"><h4>{{ idx + 1 }}. {{ d.title || '题目 ' + d.q_id }}</h4><span>{{ d.is_correct ? '正确' : '错误' }}</span></div>
+              <dl>
+                <div><dt>你的答案</dt><dd :class="d.is_correct ? 'passed' : 'failed'">{{ formatAnswerDisplay(d.user_answer) || '(未作答)' }}</dd></div>
+                <div><dt>正确答案</dt><dd class="passed">{{ formatAnswerDisplay(d.correct_answer) || '-' }}</dd></div>
+                <div v-if="d.key_points"><dt>解析</dt><dd>{{ d.key_points }}</dd></div>
+                <div v-if="d.feedback"><dt>反馈</dt><dd>{{ d.feedback }}</dd></div>
+              </dl>
+            </article>
           </div>
-          <div v-else class="text-center text-gray-400 py-8">暂无答题明细</div>
+          <div v-else class="exam-notice">暂无答题明细</div>
         </div>
       </div>
     </Transition>
@@ -171,7 +145,6 @@ const now = ref(Date.now())
 let clockTimer = null
 let loadedAt = Date.now()
 
-// Tab：subjects 考试科目 / grades 我的成绩
 const activeTab = ref('subjects')
 const results = ref(null)
 const queryDetailResult = ref(null)
@@ -226,12 +199,51 @@ function cooldownText(pkg) {
   return `${m}分`
 }
 
-async function startExam(pkg) {
-  if (!pkg.exam_config_id) return
+function requiredChapters(pkg) {
+  return (pkg.chapters || []).filter(ch => ch.category === 'required')
+}
+
+function chapterExamStatus(chapter) {
+  if (!chapter.unlocked) return '上一章通过后开放'
+  if (chapter.passed) return `已通过 ${chapter.latest_percentage}分`
+  if (chapter.exam_status.status === 'ready') return '可以参加本章考试'
+  if (chapter.exam_status.status === 'cooldown') return '重考冷却中'
+  return `课程 ${chapter.completed_courses}/${chapter.course_count}`
+}
+
+function chapterExamAction(chapter) {
+  if (!chapter.unlocked) return '未解锁'
+  if (chapter.passed) return `已通过 ${chapter.latest_percentage}分`
+  const status = chapter.exam_status.status
+  if (status === 'cooldown') return '冷却中'
+  if (status === 'no_exam') return '未配置考试'
+  if (status === 'no_courses') return '未配置课程'
+  return `还差 ${chapter.exam_status.remaining_courses || 0} 门`
+}
+
+async function startChapterExam(chapter) {
+  if (!chapter.exam_config_id) return
   startingExam.value = true
   try {
     store.setUserInfo(userName.value, uid.value)
-    await store.fetchExamConfig(pkg.exam_config_id)
+    await store.fetchExamConfig(chapter.exam_config_id)
+    if (store.loadError) {
+      showToast(store.loadError, 'error')
+      return
+    }
+    router.push('/exam')
+  } finally {
+    startingExam.value = false
+  }
+}
+
+async function startExam(pkg) {
+  const examConfigId = pkg.exam_status.exam_config_id || pkg.exam_config_id
+  if (!examConfigId) return
+  startingExam.value = true
+  try {
+    store.setUserInfo(userName.value, uid.value)
+    await store.fetchExamConfig(examConfigId)
     if (store.loadError) {
       showToast(store.loadError, 'error')
       return
@@ -268,7 +280,6 @@ onMounted(async () => {
   }
   userName.value = name
   uid.value = id
-  // 支持 ?tab=grades 直达成绩页
   if (route.query.tab === 'grades') switchTab('grades')
   try {
     const res = await fetch(`/api/learn/home?uid=${encodeURIComponent(id)}`)
@@ -292,93 +303,151 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.glass-card {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(40px) saturate(180%);
-  -webkit-backdrop-filter: blur(40px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
-  border-radius: 1.5rem;
-}
+.exam-center-main { padding-top: 22px; padding-bottom: 110px; }
+.exam-masthead { padding-bottom: 18px; border-bottom: 3px solid var(--mag-ink); }
+.exam-masthead > p { margin: 0 0 6px; color: var(--mag-teal); font-size: 11px; font-weight: 800; }
+.exam-masthead h1 { margin: 0; font-size: 34px; line-height: 1.2; font-weight: 900; letter-spacing: -.04em; }
+.exam-masthead > span { display: block; margin-top: 8px; color: var(--mag-muted); font-size: 12px; }
+.exam-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 14px 0 24px; border-bottom: 2px solid var(--mag-ink); }
+.exam-tabs button { min-height: 46px; border: 0; border-top: 1px solid var(--mag-line); background: transparent; color: var(--mag-ink); font-size: 13px; font-weight: 750; }
+.exam-tabs button + button { border-left: 1px solid var(--mag-line); }
+.exam-tabs button.on { background: var(--mag-ink); color: #fff; }
+.exam-issues { display: grid; gap: 18px; }
+.exam-issue { position: relative; min-height: 238px; overflow: hidden; border: 2px solid var(--mag-ink); background: var(--mag-lavender); }
+.exam-issue.exam-sister { background: #E8E1D5; }
+.exam-figure { position: absolute; right: 0; bottom: 0; height: 205px; max-width: 145px; object-fit: contain; object-position: right bottom; pointer-events: none; }
+.exam-issue-copy { position: relative; z-index: 2; padding: 20px 140px 20px 18px; }
+.exam-kicker { margin: 0 0 8px; font-size: 11px; font-weight: 800; }
+.exam-issue h2 { margin: 0; font-size: 23px; line-height: 1.35; font-weight: 900; }
+.exam-rule { margin: 8px 0 18px; font-size: 11px; line-height: 1.6; }
+.exam-status { max-width: 100%; }
+.exam-issue.has-chapters .exam-issue-copy { padding-right: 108px; }
+.chapter-exam-list { border-bottom: 1px solid rgba(33,31,37,.28); }
+.chapter-exam-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 0; border-top: 1px solid rgba(33,31,37,.28); }
+.chapter-exam-copy { flex: 1; min-width: 0; }
+.chapter-exam-copy strong,
+.chapter-exam-copy small { display: block; }
+.chapter-exam-copy strong { font-size: 12px; line-height: 1.45; }
+.chapter-exam-copy small { margin-top: 4px; color: #4B4653; font-size: 11px; line-height: 1.4; }
+.chapter-exam-row.passed .chapter-exam-copy strong { color: #317454; }
+.chapter-start,
+.chapter-wait { flex-shrink: 0; min-height: 34px; padding: 5px 9px; border: 1px solid var(--mag-ink); border-radius: 0; font-size: 11px; font-weight: 750; }
+.chapter-start { background: #F0CB55; color: var(--mag-ink); }
+.chapter-wait { border-color: rgba(33,31,37,.4); background: rgba(255,255,255,.35); color: #625D67; }
+.exam-start,
+.exam-locked { width: 100%; min-height: 46px; padding: 8px 12px; border-radius: 0; font-size: 13px; font-weight: 800; line-height: 1.5; }
+.exam-start { border: 2px solid var(--mag-ink); background: #F0CB55; color: var(--mag-ink); }
+.exam-locked { border: 1px solid #8C8791; background: rgba(255,255,255,.58); color: #625D67; }
+.exam-passed { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; border-top: 2px solid var(--mag-ink); }
+.exam-passed > div strong,
+.exam-passed > div span { display: block; }
+.exam-passed > div strong { color: #317454; font-size: 14px; }
+.exam-passed > div span { margin-top: 4px; font-size: 11px; }
+.exam-passed > b { color: #317454; font-size: 28px; font-variant-numeric: tabular-nums; }
+.exam-passed > b small { margin-left: 2px; font-size: 12px; }
+.exam-cooldown { padding-top: 12px; border-top: 2px solid var(--mag-ink); }
+.exam-cooldown strong,
+.exam-cooldown span { display: block; font-size: 12px; }
+.exam-cooldown strong { color: #8A365D; }
+.exam-cooldown span { margin-top: 5px; }
+.grades-guide { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 0; border-top: 1px solid var(--mag-line); border-bottom: 1px solid var(--mag-line); }
+.grades-guide p { margin: 0; color: var(--mag-muted); font-size: 11px; }
+.grades-guide button { flex-shrink: 0; border: 0; background: transparent; color: var(--mag-violet); font-size: 12px; font-weight: 800; }
+.exam-notice { padding: 48px 20px; border: 2px solid var(--mag-ink); background: #fff; text-align: center; }
+.empty-grades h2 { margin: 14px 0 6px; font-size: 25px; }
+.empty-grades p { margin: 0 0 18px; color: var(--mag-muted); font-size: 12px; }
+.grades-heading { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 10px; border-bottom: 3px solid var(--mag-ink); }
+.grades-heading h2 { margin: 0; font-size: 28px; }
+.grades-heading > span { color: var(--mag-muted); font-size: 11px; }
+.result-row { display: grid; grid-template-columns: 1fr 58px 50px 18px; gap: 10px; align-items: center; width: 100%; min-height: 78px; padding: 12px 2px; border: 0; border-bottom: 1px solid var(--mag-line); background: transparent; color: var(--mag-ink); text-align: left; }
+.result-row:hover { background: rgba(255,255,255,.55); }
+.result-copy strong { display: block; font-size: 13px; line-height: 1.5; }
+.result-copy small { display: block; margin-top: 4px; color: var(--mag-muted); font-size: 11px; }
+.result-score { font-family: 'Songti SC', 'SimSun', serif; font-size: 23px; font-weight: 900; text-align: right; font-variant-numeric: tabular-nums; }
+.result-score small { margin-left: 2px; font-size: 11px; }
+.result-state { font-size: 11px; font-weight: 750; text-align: right; }
+.passed { color: #317454; }
+.failed { color: #8A365D; }
+.result-row > svg { width: 18px; height: 18px; color: var(--mag-muted); }
+.grades-hint { margin: 12px 0 0; color: var(--mag-muted); font-size: 11px; text-align: center; }
 
-/* ===== Tab 栏（仿订单页：激活加粗 + 渐变短下划线滑动） ===== */
-.tab-bar {
-  position: relative;
-  display: flex;
-  padding: 2px 16px 0;
-  background: rgba(255, 255, 255, 0.55);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.7);
-}
-.tab-item {
-  flex: 1;
-  padding: 12px 0 13px;
-  font-size: 15px;
-  font-weight: 600;
-  color: rgba(42, 33, 64, 0.45);
-  transition: color 0.2s ease, transform 0.18s var(--spring);
-}
-.tab-item.on {
-  color: #2A2140;
-  font-weight: 800;
-}
-.tab-ink {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 50%;
-  height: 3px;
-  display: flex;
-  justify-content: center;
-  transition: transform 0.32s var(--spring);
-}
-.tab-ink.right {
-  transform: translateX(100%);
-}
-.tab-ink::after {
-  content: '';
-  width: 28px;
-  height: 3px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, #8E6BC8, #F5B301);
-}
-
-/* Tab 内容切换 */
-.tab-swap-enter-active { transition: all 0.24s var(--spring); }
-.tab-swap-leave-active { transition: all 0.12s ease; }
-.tab-swap-enter-from { opacity: 0; transform: translateY(10px); }
+.detail-overlay { position: fixed; z-index: 100; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(25,22,29,.62); }
+.detail-modal { width: 100%; max-width: 700px; max-height: 85vh; overflow-y: auto; border: 2px solid var(--mag-ink); background: var(--mag-paper); padding: 22px; box-shadow: 8px 8px 0 rgba(0,0,0,.28); }
+.detail-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.detail-heading h3 { margin: 0; font-size: 26px; }
+.detail-close { width: 36px; height: 36px; border: 1px solid var(--mag-ink); border-radius: 50%; background: transparent; color: var(--mag-ink); font-size: 23px; }
+.detail-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; padding: 15px; border: 2px solid var(--mag-ink); background: var(--mag-lavender); }
+.detail-summary small,
+.detail-summary strong { display: block; }
+.detail-summary small { margin-bottom: 4px; font-size: 11px; }
+.detail-summary strong { font-size: 12px; line-height: 1.5; }
+.answer-list { display: grid; gap: 12px; }
+.answer-item { padding: 15px; border: 1px solid var(--mag-ink); background: #fff; }
+.answer-item.correct { border-color: #317454; }
+.answer-item.wrong { border-color: #8A365D; }
+.answer-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.answer-title h4 { margin: 0; font-size: 13px; line-height: 1.6; }
+.answer-title > span { flex-shrink: 0; font-size: 11px; font-weight: 750; }
+.answer-item dl { margin: 12px 0 0; }
+.answer-item dl > div { display: grid; grid-template-columns: 68px 1fr; gap: 8px; margin-top: 7px; font-size: 12px; line-height: 1.65; }
+.answer-item dt { color: var(--mag-muted); }
+.answer-item dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.tab-swap-enter-active { transition: opacity .18s ease, transform .18s ease; }
+.tab-swap-leave-active { transition: opacity .1s ease; }
+.tab-swap-enter-from { opacity: 0; transform: translateY(6px); }
 .tab-swap-leave-to { opacity: 0; }
+.fade-scale-enter-active,
+.fade-scale-leave-active { transition: opacity .18s ease; }
+.fade-scale-enter-from,
+.fade-scale-leave-to { opacity: 0; }
 
-/* 成绩行按压反馈 */
-.result-row {
-  transition: transform 0.18s var(--spring), box-shadow 0.18s ease;
-}
-.result-row:active {
-  transform: scale(0.98);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+@media (max-width: 380px) {
+  .exam-issue-copy { padding-left: 15px; padding-right: 118px; }
+  .exam-figure { max-width: 122px; height: 190px; }
+  .exam-issue.has-chapters .exam-issue-copy { padding-right: 14px; }
+  .exam-issue.has-chapters .exam-figure { display: none; }
+  .exam-issue h2 { font-size: 21px; }
+  .grades-guide { align-items: flex-start; }
+  .result-row { grid-template-columns: 1fr 50px 42px 16px; gap: 7px; }
+  .detail-modal { padding: 17px; }
 }
 
-/* 考试卡：左文右人物抠图（与课包卡同款） */
-.exam-card { min-height: 150px; }
-.pkg-bg-sister { background: linear-gradient(160deg, #fbc2eb 0%, #f8a5c8 55%, #f48a8a 100%); }
-.pkg-bg-trainer { background: linear-gradient(160deg, #a18cd1 0%, #8E6BC8 55%, #7451A8 100%); }
-.exam-figure {
-  position: absolute; right: -8px; bottom: 0; z-index: 1;
-  height: 96%; width: auto; pointer-events: none;
-  filter: drop-shadow(0 6px 12px rgba(20, 12, 40, .25));
-}
-.exam-status { max-width: 62%; }
+.exam-masthead { border-bottom-width: 1px; }
+.exam-masthead h1 { font-weight: 750; }
+.exam-tabs { gap: 6px; padding: 5px; border: 1px solid var(--mag-line); border-radius: 15px; background: #f0ebe2; }
+.exam-tabs button { min-height: 44px; border: 0; border-radius: 11px; }
+.exam-tabs button + button { border-left: 0; }
+.exam-tabs button.on { background: var(--mag-ink); color: #fffaf2; box-shadow: 0 6px 16px rgba(47,33,24,.14); }
+.exam-issue { border: 1px solid var(--mag-line); border-radius: 18px; background: #f1e7d8; box-shadow: 0 12px 30px rgba(60,42,26,.07); }
+.exam-issue.exam-sister { background: #f9e8bd; }
+.chapter-start,
+.chapter-wait,
+.exam-start,
+.exam-locked { border-radius: 12px; }
+.chapter-start,
+.exam-start { border: 1px solid #e8a93c; background: #f1bd5c; }
+.chapter-wait,
+.exam-locked { border-color: var(--mag-line); background: rgba(255,253,249,.72); color: var(--mag-muted); }
+.grades-guide button { color: var(--mag-violet); }
+.exam-notice { border: 1px solid var(--mag-line); border-radius: 16px; background: #fffdf9; }
+.grades-heading { border-bottom-width: 1px; }
+.result-row { margin-top: 9px; padding: 14px; border: 1px solid var(--mag-line); border-radius: 14px; background: #fffdf9; }
+.result-row:hover { border-color: #d6c3a5; box-shadow: 0 8px 20px rgba(60,42,26,.07); }
+.result-score { font-family: inherit; }
+.detail-overlay { background: rgba(47,33,24,.52); backdrop-filter: blur(6px); }
+.detail-modal { border: 0; border-radius: 20px; background: #fffdf9; box-shadow: 0 24px 60px rgba(47,33,24,.24); }
+.detail-close { border: 0; border-radius: 12px; background: #f0ebe2; }
+.detail-summary { border: 1px solid var(--mag-line); border-radius: 14px; background: #f1e7d8; }
+.answer-item,
+.answer-item.correct,
+.answer-item.wrong { border: 1px solid var(--mag-line); border-radius: 14px; background: #fff; }
+.answer-item.correct { border-color: #b9d4c4; }
+.answer-item.wrong { border-color: #e5b8b2; }
 
-/* 状态盒 */
-.status-box {
-  border-radius: 1rem; padding: 12px 14px;
-  background: rgba(255, 255, 255, .75);
-  backdrop-filter: blur(8px);
+@media (prefers-reduced-motion: reduce) {
+  .tab-swap-enter-active,
+  .tab-swap-leave-active,
+  .fade-scale-enter-active,
+  .fade-scale-leave-active { transition: none; }
 }
-.status-pass { display: flex; align-items: center; justify-content: space-between; }
-
-/* 明细弹窗 */
-.fade-scale-enter-active, .fade-scale-leave-active { transition: all 0.25s var(--spring); }
-.fade-scale-enter-from, .fade-scale-leave-to { opacity: 0; transform: scale(0.95); }
 </style>

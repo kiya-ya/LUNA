@@ -146,7 +146,24 @@ function initTables() {
     )
   `);
 
-  // 8. 回收站
+  // 8. 章节（章节模式由课包开关控制，旧课包保持原流程）
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS course_chapters (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      package_id INTEGER NOT NULL,
+      title TEXT NOT NULL DEFAULT '',
+      description TEXT DEFAULT '',
+      category TEXT NOT NULL DEFAULT 'required',
+      sort INTEGER DEFAULT 0,
+      exam_config_id INTEGER,
+      enabled INTEGER DEFAULT 1,
+      created_at TEXT DEFAULT (datetime('now'))
+    )
+  `);
+  db.exec('CREATE INDEX IF NOT EXISTS idx_chapter_package ON course_chapters(package_id, sort, id)');
+  db.exec('CREATE INDEX IF NOT EXISTS idx_chapter_exam ON course_chapters(exam_config_id)');
+
+  // 9. 回收站
   db.exec(`
     CREATE TABLE IF NOT EXISTS recycle_bin (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -174,6 +191,15 @@ function initTables() {
   `);
   db.exec('CREATE INDEX IF NOT EXISTS idx_qual_uid ON qualification_applications(uid, package_key)');
 
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS qualification_grants (
+      uid TEXT NOT NULL,
+      package_key TEXT NOT NULL,
+      created_at TEXT DEFAULT (datetime('now')),
+      UNIQUE(uid, package_key)
+    )
+  `);
+
   // 课程互动：点赞/拉踩
   db.exec(`
     CREATE TABLE IF NOT EXISTS course_likes (
@@ -197,8 +223,12 @@ function initTables() {
     )
   `);
 
-  // 课程必修/选修分类
+  // 兼容旧数据的章节字段
   try { db.exec(`ALTER TABLE courses ADD COLUMN category TEXT DEFAULT 'required'`); } catch (e) { /* ignore */ }
+  try { db.exec(`ALTER TABLE courses ADD COLUMN chapter_id INTEGER`); } catch (e) { /* ignore */ }
+  try { db.exec(`ALTER TABLE courses ADD COLUMN image_path TEXT`); } catch (e) { /* ignore */ }
+  try { db.exec(`ALTER TABLE course_packages ADD COLUMN chapter_mode INTEGER DEFAULT 0`); } catch (e) { /* ignore */ }
+  try { db.exec(`ALTER TABLE exam_results ADD COLUMN chapter_id INTEGER`); } catch (e) { /* ignore */ }
 
   console.log('[DB] 表初始化完成');
 }
@@ -213,8 +243,37 @@ function seedCoursePackages() {
   insert.run('trainer', '培训师课包', '晋级培训师必修课程，需先通过姐妹团考试', 2, 2);
 }
 
+function migrateChapterDefaults() {
+  const packages = db.prepare('SELECT * FROM course_packages').all();
+  runInTransaction(() => {
+    for (const pkg of packages) {
+      const courses = db.prepare('SELECT id, category FROM courses WHERE package_id=?').all(pkg.id);
+      for (const category of ['required', 'optional']) {
+        let chapter = db.prepare('SELECT * FROM course_chapters WHERE package_id=? AND category=? ORDER BY sort,id LIMIT 1').get(pkg.id, category);
+        const hasCourses = courses.some(c => (c.category === 'optional' ? 'optional' : 'required') === category);
+        if (!chapter && (hasCourses || (category === 'required' && pkg.exam_config_id))) {
+          const result = db.prepare("INSERT INTO course_chapters (package_id,title,category,sort,exam_config_id) VALUES (?,?,?,?,?)")
+            .run(pkg.id, category === 'required' ? '必修课程' : '选修课程', category, category === 'required' ? 1 : 100, category === 'required' ? pkg.exam_config_id : null);
+          chapter = { id: result.lastInsertRowid };
+        }
+        if (chapter) {
+          db.prepare('UPDATE courses SET chapter_id=? WHERE package_id=? AND chapter_id IS NULL AND COALESCE(category,\'required\')=?')
+            .run(chapter.id, pkg.id, category);
+        }
+      }
+      if (pkg.exam_config_id) {
+        const chapter = db.prepare('SELECT id FROM course_chapters WHERE package_id=? AND category=\'required\' ORDER BY sort,id LIMIT 1').get(pkg.id);
+        if (chapter) {
+          db.prepare('UPDATE exam_results SET chapter_id=? WHERE exam_id=? AND chapter_id IS NULL').run(chapter.id, pkg.exam_config_id);
+        }
+      }
+    }
+  });
+}
+
 initTables();
 seedCoursePackages();
+migrateChapterDefaults();
 
 // ============ 题库操作 ============
 
@@ -396,7 +455,10 @@ function saveExamConfigs(configs) {
 }
 
 function deleteExamConfig(id) {
-  db.prepare('DELETE FROM exam_configs WHERE id = ?').run(id);
+  runInTransaction(() => {
+    db.prepare('UPDATE course_chapters SET exam_config_id=NULL WHERE exam_config_id=?').run(id);
+    db.prepare('DELETE FROM exam_configs WHERE id = ?').run(id);
+  });
 }
 
 function nextExamConfigId() {
@@ -412,6 +474,7 @@ function loadResults() {
   return rows.map(r => ({
     id: r.id,
     exam_id: r.exam_id,
+    chapter_id: r.chapter_id || null,
     exam_name: r.exam_name,
     user_name: r.user_name,
     user_uid: r.user_uid,
@@ -432,12 +495,13 @@ function loadResults() {
 function saveResult(result) {
   const stmt = db.prepare(`
     INSERT OR REPLACE INTO exam_results
-    (id, exam_id, exam_name, user_name, user_uid, total_score, max_score, percentage, answers, details, start_time, end_time, time_limit, device_id, ip_address, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    (id, exam_id, chapter_id, exam_name, user_name, user_uid, total_score, max_score, percentage, answers, details, start_time, end_time, time_limit, device_id, ip_address, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
   stmt.run(
     result.id || null,
     result.exam_id || null,
+    result.chapter_id || null,
     result.exam_name || '',
     result.user_name || '',
     result.user_uid || '',
@@ -486,6 +550,7 @@ function getResultsByUid(uid) {
   return rows.map(r => ({
     id: r.id,
     exam_id: r.exam_id,
+    chapter_id: r.chapter_id || null,
     exam_name: r.exam_name,
     user_name: r.user_name,
     user_uid: r.user_uid,
@@ -538,6 +603,7 @@ function loadCoursePackages(onlyEnabled = false) {
     description: p.description || '',
     cooldown_days: p.cooldown_days || 0,
     exam_config_id: p.exam_config_id || null,
+    chapter_mode: p.chapter_mode === 1,
     sort: p.sort || 0,
     enabled: p.enabled !== 0
   }));
@@ -553,6 +619,7 @@ function getCoursePackageById(id) {
     description: p.description || '',
     cooldown_days: p.cooldown_days || 0,
     exam_config_id: p.exam_config_id || null,
+    chapter_mode: p.chapter_mode === 1,
     sort: p.sort || 0,
     enabled: p.enabled !== 0
   };
@@ -566,14 +633,15 @@ function getCoursePackageByExamConfig(examConfigId) {
 
 function saveCoursePackage(pkg) {
   const stmt = db.prepare(`
-    INSERT INTO course_packages (id, key, name, description, cooldown_days, exam_config_id, sort, enabled)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO course_packages (id, key, name, description, cooldown_days, exam_config_id, chapter_mode, sort, enabled)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(id) DO UPDATE SET
       key = excluded.key,
       name = excluded.name,
       description = excluded.description,
       cooldown_days = excluded.cooldown_days,
       exam_config_id = excluded.exam_config_id,
+      chapter_mode = excluded.chapter_mode,
       sort = excluded.sort,
       enabled = excluded.enabled
   `);
@@ -584,6 +652,7 @@ function saveCoursePackage(pkg) {
     pkg.description || '',
     pkg.cooldown_days ?? 1,
     pkg.exam_config_id || null,
+    pkg.chapter_mode ? 1 : 0,
     pkg.sort || 0,
     pkg.enabled !== false ? 1 : 0
   );
@@ -597,6 +666,7 @@ function deleteCoursePackage(id) {
       db.prepare('DELETE FROM course_progress WHERE course_id = ?').run(cid);
     }
     db.prepare('DELETE FROM courses WHERE package_id = ?').run(id);
+    db.prepare('DELETE FROM course_chapters WHERE package_id = ?').run(id);
     db.prepare('DELETE FROM course_packages WHERE id = ?').run(id);
   });
 }
@@ -604,6 +674,81 @@ function deleteCoursePackage(id) {
 function nextPackageId() {
   const row = db.prepare('SELECT MAX(id) as max_id FROM course_packages').get();
   return (row.max_id || 0) + 1;
+}
+
+// ============ 章节操作 ============
+
+function mapChapter(c) {
+  return {
+    id: c.id,
+    package_id: c.package_id,
+    title: c.title,
+    description: c.description || '',
+    category: c.category || 'required',
+    sort: c.sort || 0,
+    exam_config_id: c.exam_config_id || null,
+    enabled: c.enabled !== 0,
+    created_at: c.created_at
+  };
+}
+
+function loadChapters(packageId, onlyEnabled = false) {
+  let sql = 'SELECT * FROM course_chapters';
+  const params = [];
+  if (packageId) {
+    sql += ' WHERE package_id=?';
+    params.push(packageId);
+    if (onlyEnabled) sql += ' AND enabled=1';
+  } else if (onlyEnabled) {
+    sql += ' WHERE enabled=1';
+  }
+  sql += ' ORDER BY CASE WHEN category=\'required\' THEN 0 ELSE 1 END, sort, id';
+  return db.prepare(sql).all(...params).map(mapChapter);
+}
+
+function getChapterById(id) {
+  const row = db.prepare('SELECT * FROM course_chapters WHERE id=?').get(id);
+  return row ? mapChapter(row) : null;
+}
+
+function getChapterByExamConfig(examConfigId) {
+  if (!examConfigId) return null;
+  const row = db.prepare('SELECT * FROM course_chapters WHERE exam_config_id=? ORDER BY id LIMIT 1').get(examConfigId);
+  return row ? mapChapter(row) : null;
+}
+
+function saveChapter(chapter) {
+  const result = db.prepare(`
+    INSERT INTO course_chapters (id, package_id, title, description, category, sort, exam_config_id, enabled)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(id) DO UPDATE SET
+      package_id=excluded.package_id, title=excluded.title, description=excluded.description,
+      category=excluded.category, sort=excluded.sort, exam_config_id=excluded.exam_config_id,
+      enabled=excluded.enabled
+  `).run(
+    chapter.id || null, chapter.package_id, chapter.title || '未命名章节',
+    chapter.description || '', chapter.category === 'optional' ? 'optional' : 'required',
+    chapter.sort || 0, chapter.exam_config_id || null, chapter.enabled !== false ? 1 : 0
+  );
+  return chapter.id || result.lastInsertRowid;
+}
+
+function deleteChapter(id) {
+  const used = db.prepare('SELECT COUNT(*) AS count FROM courses WHERE chapter_id=?').get(id).count;
+  if (used > 0) return false;
+  db.prepare('DELETE FROM course_chapters WHERE id=?').run(id);
+  return true;
+}
+
+function getLatestChapterResult(uid, chapterId) {
+  if (!uid || !chapterId) return null;
+  return db.prepare(`SELECT id, exam_id, chapter_id, exam_name, user_uid, total_score, max_score, percentage, created_at
+    FROM exam_results WHERE user_uid=? AND chapter_id=? ORDER BY created_at DESC,id DESC LIMIT 1`).get(uid, chapterId) || null;
+}
+
+function hasPassedChapter(uid, chapterId) {
+  const latest = getLatestChapterResult(uid, chapterId);
+  return Boolean(latest && latest.percentage >= 60);
 }
 
 // ============ 课程操作 ============
@@ -626,10 +771,12 @@ function loadCourses(packageId, onlyEnabled = false) {
     title: c.title,
     type: c.type,
     video_path: c.video_path || '',
+    image_path: c.image_path || '',
     content: c.content || '',
     duration_minutes: c.duration_minutes || 0,
     sort: c.sort || 0,
     category: c.category || 'required',
+    chapter_id: c.chapter_id || null,
     enabled: c.enabled !== 0,
     created_at: c.created_at
   }));
@@ -644,10 +791,12 @@ function getCourseById(id) {
     title: c.title,
     type: c.type,
     video_path: c.video_path || '',
+    image_path: c.image_path || '',
     content: c.content || '',
     duration_minutes: c.duration_minutes || 0,
     sort: c.sort || 0,
     category: c.category || 'required',
+    chapter_id: c.chapter_id || null,
     enabled: c.enabled !== 0,
     created_at: c.created_at
   };
@@ -655,17 +804,19 @@ function getCourseById(id) {
 
 function saveCourse(course) {
   const stmt = db.prepare(`
-    INSERT INTO courses (id, package_id, title, type, video_path, content, duration_minutes, sort, category, enabled)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO courses (id, package_id, title, type, video_path, image_path, content, duration_minutes, sort, category, chapter_id, enabled)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(id) DO UPDATE SET
       package_id = excluded.package_id,
       title = excluded.title,
       type = excluded.type,
       video_path = excluded.video_path,
+      image_path = excluded.image_path,
       content = excluded.content,
       duration_minutes = excluded.duration_minutes,
       sort = excluded.sort,
       category = excluded.category,
+      chapter_id = excluded.chapter_id,
       enabled = excluded.enabled
   `);
   const result = stmt.run(
@@ -674,10 +825,12 @@ function saveCourse(course) {
     course.title || '',
     course.type || 'video',
     course.video_path || '',
+    course.image_path || '',
     course.content || '',
     course.duration_minutes || 0,
     course.sort || 0,
     course.category === 'optional' ? 'optional' : 'required',
+    course.chapter_id || null,
     course.enabled !== false ? 1 : 0
   );
   return course.id || result.lastInsertRowid;
@@ -889,6 +1042,26 @@ function reviewApplication(id, action, reason) {
   return r.changes > 0;
 }
 
+function getQualificationGrant(uid, packageKey) {
+  return db.prepare(
+    'SELECT * FROM qualification_grants WHERE uid = ? AND package_key = ?'
+  ).get(uid, packageKey) || null;
+}
+
+function syncQualificationGrants(uid, grants) {
+  runInTransaction(() => {
+    for (const packageKey of ['sister', 'trainer']) {
+      if (grants[packageKey]) {
+        db.prepare('INSERT INTO qualification_grants (uid, package_key) VALUES (?, ?) ON CONFLICT(uid, package_key) DO NOTHING')
+          .run(uid, packageKey);
+      } else {
+        db.prepare('DELETE FROM qualification_grants WHERE uid = ? AND package_key = ?')
+          .run(uid, packageKey);
+      }
+    }
+  });
+}
+
 // ============ 数据迁移（从JSON到SQLite） ============
 function migrateFromJSON() {
   // 检查是否已迁移（有数据则跳过）
@@ -1088,6 +1261,14 @@ module.exports = {
   saveCoursePackage,
   deleteCoursePackage,
   nextPackageId,
+  // 章节
+  loadChapters,
+  getChapterById,
+  getChapterByExamConfig,
+  saveChapter,
+  deleteChapter,
+  getLatestChapterResult,
+  hasPassedChapter,
   // 课程
   loadCourses,
   getCourseById,
@@ -1118,6 +1299,8 @@ module.exports = {
   hasActiveApplication,
   loadApplications,
   reviewApplication,
+  getQualificationGrant,
+  syncQualificationGrants,
   // 迁移
   migrateFromJSON
 };

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html data-page-node-id="Sc9TMCq3XZ206b79OwuFyJ" lang="zh-CN"><head data-page-node-id="NQyHNNApqESIuddbBdNsrc">
+<script data-page-node-id="gSlFMFrj89mPdJu8TLXIF6" src="/course-pages/inject.js"></script>
+<meta data-page-node-id="yyXIyEDevbqqbtt5CiG5vq" charset="UTF-8">
+<meta data-page-node-id="gPAFNPH15lCPoDitg8MV2t" content="width=device-width, initial-scale=1.0" name="viewport">
+<title data-page-node-id="064XfKTZVmob1IH3hNMEij" data-pnid-children="nQDe1hC5gXuIbAqHqrFAUF">队长承接流水包政策 · 完整讲解图示</title>
+<style data-page-node-id="1QDAKXIVstwZCeOWPwGyhT" data-pnid-children="6LPtbFW9cByYr0rN7xkIK4">
+  :root{
+    --purple:#6d5efc; --purple-d:#5646e0; --purple-l:#efedff;
+    --pink:#ff5c93; --pink-l:#fff0f5;
+    --teal:#0fb9a4; --teal-l:#e6faf6;
+    --orange:#ff9f43; --orange-l:#fff5e8;
+    --blue:#3b82f6; --blue-l:#eaf2ff;
+    --red:#e5342c; --red-l:#ffefee;
+    --ink:#262a3a; --ink2:#5b6178; --ink3:#8b91a7;
+    --line:#e9eaf2; --bg:#f5f6fb; --card:#ffffff;
+    --shadow:0 10px 34px rgba(60,60,110,.08);
+    --shadow-s:0 4px 16px rgba(60,60,110,.07);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 26px 80px}
+
+  /* COVER */
+  .cover{position:relative;overflow:hidden;color:#fff;background:linear-gradient(125deg,#6d5efc 0%,#8a5cf6 45%,#ff5c93 100%);border-radius:0 0 38px 38px;padding:60px 56px 56px;box-shadow:0 18px 50px rgba(109,94,252,.28)}
+  .cover::before,.cover::after{content:"";position:absolute;border-radius:50%;opacity:.16}
+  .cover::before{width:380px;height:380px;background:#fff;top:-150px;right:-60px}
+  .cover::after{width:240px;height:240px;background:#ffd9e8;bottom:-120px;left:120px}
+  .cover .gc{position:absolute;border:2px solid rgba(255,255,255,.22);border-radius:50%}
+  .cover .gc.g1{width:120px;height:120px;top:40px;right:280px}
+  .cover .gc.g2{width:60px;height:60px;bottom:70px;right:90px}
+  .badge-top{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.5px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:7px 16px;border-radius:30px;backdrop-filter:blur(6px)}
+  .badge-top .dot{width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.2)}
+  .cover h1{font-size:48px;font-weight:800;letter-spacing:2px;margin:22px 0 10px;line-height:1.2}
+  .cover h1 span{background:linear-gradient(90deg,#fff,#ffe6f0);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .cover .sub{font-size:18px;opacity:.92;letter-spacing:.5px}
+  .cover .sub b{font-weight:700}
+  .cover-stats{display:flex;gap:14px;margin-top:34px;flex-wrap:wrap;position:relative;z-index:2}
+  .stat{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:14px 24px;backdrop-filter:blur(8px);min-width:126px}
+  .stat .num{font-size:28px;font-weight:800;line-height:1}
+  .stat .num small{font-size:15px}
+  .stat .lbl{font-size:12px;opacity:.85;margin-top:6px;letter-spacing:.5px}
+
+  /* NAV */
+  .nav{display:flex;gap:12px;flex-wrap:wrap;margin:30px 0 8px}
+  .nav a{text-decoration:none;color:var(--ink2);font-size:14px;font-weight:600;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 18px;display:flex;align-items:center;gap:9px;transition:.2s;box-shadow:var(--shadow-s)}
+  .nav a:hover{transform:translateY(-2px);color:var(--purple);border-color:var(--purple)}
+  .nav a .n{width:24px;height:24px;border-radius:7px;background:var(--purple-l);color:var(--purple);display:grid;place-items:center;font-size:12px;font-weight:800}
+
+  /* SECTION */
+  .sec{margin-top:46px}
+  .sec-head{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+  .sec-ico{width:52px;height:52px;border-radius:15px;flex:none;display:grid;place-items:center;color:#fff;box-shadow:var(--shadow-s)}
+  .sec-ico svg{width:27px;height:27px}
+  .sec-head h2{font-size:26px;font-weight:800;letter-spacing:.5px}
+  .sec-head .en{font-size:12px;color:var(--ink3);font-weight:600;letter-spacing:2px;text-transform:uppercase}
+  .i-purple{background:linear-gradient(135deg,#6d5efc,#8a5cf6)}
+  .i-pink{background:linear-gradient(135deg,#ff5c93,#ff8a5c)}
+  .i-teal{background:linear-gradient(135deg,#0fb9a4,#38d6b0)}
+  .i-orange{background:linear-gradient(135deg,#ff9f43,#ffbe3d)}
+  .i-blue{background:linear-gradient(135deg,#3b82f6,#5b8def)}
+  .i-red{background:linear-gradient(135deg,#e5342c,#ff6b5c)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+  .pad{padding:26px 28px}
+
+  /* TIMELINE */
+  .tl{border-radius:18px;padding:30px 32px;background:linear-gradient(100deg,#f6f1ff,#fff0f5);border:1px solid #e6dcff}
+  .tl-title{font-size:14px;font-weight:800;color:var(--purple-d);margin-bottom:22px;display:flex;align-items:center;gap:8px}
+  .tl-title svg{width:18px;height:18px}
+  .tl-bar{display:flex;align-items:center;position:relative;margin:0 8px}
+  .tl-node{width:16px;height:16px;border-radius:50%;flex:none;box-shadow:0 0 0 5px #fff;border:3px solid}
+  .tl-node.s{background:#fff;border-color:var(--purple)}
+  .tl-node.e{background:#fff;border-color:var(--pink)}
+  .tl-line{flex:1;height:4px;background:linear-gradient(90deg,var(--purple),var(--pink));border-radius:4px;position:relative;margin:0 -2px}
+  .tl-now{position:absolute;left:24%;top:50%;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 5px #fff;z-index:2}
+  .tl-labels{display:flex;justify-content:space-between;margin-top:14px;font-size:13px;color:var(--ink2)}
+  .tl-labels div{text-align:center}
+  .tl-labels b{display:block;font-size:14px;color:var(--ink)}
+  .tl-labels .mid b{color:var(--orange)}
+  .gate{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid #e2def9;border-radius:13px;padding:16px 20px;margin-top:22px;box-shadow:var(--shadow-s)}
+  .gate .gi{width:46px;height:46px;border-radius:13px;background:var(--red-l);color:var(--red);display:grid;place-items:center;flex:none;font-weight:800;font-size:15px}
+  .gate p{font-size:14px;color:var(--ink2)}
+  .gate p b{color:var(--red);font-size:16px}
+
+  /* 注意事项 */
+  .notes{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+  .note{display:flex;gap:13px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--card);box-shadow:var(--shadow-s)}
+  .note .nn{flex:none;width:32px;height:32px;border-radius:9px;background:var(--blue-l);color:var(--blue);display:grid;place-items:center;font-weight:800;font-size:12px}
+  .note p{font-size:13.5px;color:var(--ink2)}
+  .note p b{color:var(--ink)}
+  .note.hot{border-color:#ffd6d2;background:#fffaf9}
+  .note.hot .nn{background:var(--red-l);color:var(--red)}
+  .note.hot p b{color:var(--red)}
+  .note.full{grid-column:1/-1}
+  .mark{color:var(--red);font-weight:800}
+  .check{margin-top:16px;display:flex;gap:10px;align-items:flex-start;background:var(--orange-l);border:1px solid #ffe0b2;border-radius:12px;padding:12px 16px;font-size:13px;color:#a8600b}
+  .check svg{width:18px;height:18px;flex:none;margin-top:2px}
+  .check b{color:#c2410c}
+
+  /* 档位卡片 */
+  .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .tier{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow);position:relative}
+  .tier .th-top{padding:18px 20px 16px;color:#fff;position:relative}
+  .tier.t1 .th-top{background:linear-gradient(135deg,#6d5efc,#8a5cf6)}
+  .tier.t2 .th-top{background:linear-gradient(135deg,#ff5c93,#ff8a5c)}
+  .tier.t3 .th-top{background:linear-gradient(135deg,#ff9f43,#ffbe3d)}
+  .tier .lv{font-size:12px;opacity:.9;letter-spacing:1px;font-weight:600}
+  .tier .amt{font-size:32px;font-weight:800;line-height:1.15;margin-top:2px}
+  .tier .amt small{font-size:14px;font-weight:600}
+  .tier .th-body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:13px}
+  .trow{display:flex;gap:11px;align-items:flex-start;padding-bottom:12px;border-bottom:1px dashed var(--line)}
+  .trow:last-child{border-bottom:none;padding-bottom:0}
+  .trow .ti{width:26px;height:26px;border-radius:8px;flex:none;display:grid;place-items:center;font-size:11px;font-weight:800}
+  .tier.t1 .ti{background:var(--purple-l);color:var(--purple-d)}
+  .tier.t2 .ti{background:var(--pink-l);color:#d81b60}
+  .tier.t3 .ti{background:var(--orange-l);color:#c2410c}
+  .trow .tc{flex:1}
+  .trow .tc .lab{font-size:11.5px;color:var(--ink3);font-weight:600;margin-bottom:2px}
+  .trow .tc .val{font-size:13.5px;color:var(--ink);font-weight:700;line-height:1.5}
+  .trow .tc .val em{font-style:normal;color:var(--ink2);font-weight:500;font-size:12.5px}
+  .gift{display:inline-block;background:var(--purple-l);color:var(--purple-d);border-radius:6px;padding:1px 7px;font-size:12.5px;font-weight:700}
+  .pkg{display:inline-block;background:var(--red-l);color:var(--red);border-radius:6px;padding:1px 7px;font-size:12.5px;font-weight:700;margin-top:3px}
+  .virt{background:var(--teal-l);color:#0a7a6c;border-radius:7px;padding:7px 10px;font-size:12.5px;display:block;line-height:1.5}
+  .virt b{color:#075e54}
+
+  /* 全表 */
+  .tbl-wrap{overflow-x:auto;border-radius:16px;border:1px solid var(--line);box-shadow:var(--shadow);background:#fff;margin-top:20px}
+  table{border-collapse:collapse;width:100%;min-width:900px;font-size:13px}
+  thead th{background:#f0f1f8;color:var(--ink);font-weight:800;font-size:12.5px;text-align:left;padding:13px 12px;border-bottom:2px solid #e2e4ef;white-space:nowrap}
+  tbody td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink2)}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#fafaff}
+  .amt-cell{font-weight:800;font-size:14px;color:var(--red);white-space:nowrap}
+
+  /* 流程 */
+  .steps{display:flex;gap:0;flex-wrap:wrap}
+  .step{flex:1;min-width:150px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 14px;box-shadow:var(--shadow-s);position:relative;text-align:center}
+  .step .sn{width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;font-size:12px;display:grid;place-items:center;margin:0 auto 10px}
+  .step h5{font-size:13.5px;font-weight:800;margin-bottom:4px}
+  .step p{font-size:12px;color:var(--ink2)}
+  .step .farr{position:absolute;right:-11px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;color:var(--teal);font-weight:800;z-index:2;font-size:12px}
+
+  .foot{margin-top:50px;border-top:1px solid var(--line);padding-top:22px;font-size:12px;color:var(--ink3);line-height:1.9}
+  .foot b{color:var(--ink2)}
+  .foot .em{color:var(--red)}
+  @media(max-width:900px){
+    .wrap{padding:0 14px 60px}
+    .cover{padding:38px 18px}.cover h1{font-size:35px}
+    .notes,.tiers{grid-template-columns:1fr}
+    .step .farr{display:none}
+  }
+  @media print{
+    body{background:#fff}.cover{border-radius:0}
+    .card,.note,.tier,.step{box-shadow:none}
+    .sec{break-inside:avoid}
+  }
+</style>
+</head>
+<body data-page-node-id="vmx7FxAolQQvEd8TFEidBE">
+
+<div data-page-node-id="qdKv53jKT0c7ygXBUcGHSS" class="cover">
+  <span data-page-node-id="IRlJopG3EACiNpfEzxG2zH" class="gc g1"></span><span data-page-node-id="uGjHf8rpCPgjccWNlY0E5x" class="gc g2"></span>
+  <span data-page-node-id="9qNUTGACHcDrmuIlRRqaLy" class="badge-top"><span data-page-node-id="ZXi0bsTVYHgE2jXXg137S1" class="dot"></span><!--pnid:w37VxIHUgq8A1uOP9yWNcE-->政策解读 · 完整版</span>
+  <h1 data-page-node-id="4w9lzFDoCE0blQFPE54UhP"><!--pnid:qMcorpm0Xw4RG7R7MODI0I-->队长承接流水包政策<span data-page-node-id="ONwV3dchgGdFWvHDDBsSHt"><!--pnid:9XiXNNTLhQKRNGAsbE2FbE--> · 讲解图示</span></h1>
+  <p data-page-node-id="lLEyogkVDj6NiEbty2SgMz" class="sub"><b data-page-node-id="UxvQwMAnNzGUaNtZAFpdkd"><!--pnid:c4ke1GC23psSGkiBdEvFKP-->奖励对象</b><!--pnid:ZptIqEzokkYTjakBaWwVOw--> · <b data-page-node-id="2x7pEIdSJ1jdhm7hLEWGLP"><!--pnid:yDhz8rr9v4fVyITtUjqTXf-->时间范围</b><!--pnid:eDu1MgCdBQrXJo4wi4EfX4--> · <b data-page-node-id="bd81COpoKFhhD1Uae9QGsb"><!--pnid:Wqnu3m8VyfFa6j6OyDHcJS-->注意事项</b><!--pnid:OpvrQDnmurYofH16L1CUUm--> · <b data-page-node-id="4DzfcmkWt5FNoysaMqXnUp"><!--pnid:d2u7xciQSPYPLmep4ggAsR-->奖励详情</b> </p>
+  <div data-page-node-id="MBrkxIrVlyWijQFJAmLwOC" class="cover-stats">
+    <div data-page-node-id="p6KSN3QEpRy4VFpSIK86Ym" class="stat"><div data-page-node-id="AaByc70E1mOgFDCZD9LTEo" class="num"><!--pnid:jG1yBwzYQ7kPcQZh9Ne40t-->98<small data-page-node-id="JTSVtbmu9MfnCxfbZXdpKf"><!--pnid:ZzCReGjQGXJf1wVZzDvYJY-->元</small></div><div data-page-node-id="wIgxIakfBdqoNZ4lppHH0G" class="lbl"><!--pnid:4QWw6bh8w0jVNXnzzcD8tu-->参与准入门槛</div></div>
+    <div data-page-node-id="909p8zAW9TzHKuLIAgf97i" class="stat"><div data-page-node-id="Pk3v8unzWsh1QODUKTCnpR" class="num"><!--pnid:XTTTBbuxKVIHqJ4CohXDTT-->24<small data-page-node-id="aOsads8eliB9ST2sG5e3Vx"><!--pnid:iLSpDI3wABmEvupFV9URKU-->h / 14<small data-page-node-id="z5sOf2PzIgviFI77T6wqJb"><!--pnid:JVkFZeaTiNAjnvKBI8p1IG-->天</small></small></div><div data-page-node-id="j1watwJgO6ZVICGlKivk3D" class="lbl"><!--pnid:mWvXCYnicjxeJ9Ziam3GxA-->统计时间窗口</div></div>
+    <div data-page-node-id="X6Ipr1en5XdXkOkGs3kk09" class="stat"><div data-page-node-id="clYQlCluRSQswv1zatOuOc" class="num"><!--pnid:IBrKC1YSeoyqxZUvDqBYMu-->3<small data-page-node-id="hAOJa5Dyw8hEd5IJsbBGGX"><!--pnid:CpFvFT7N8NhCnWnzeJ9y93-->个/日</small></div><div data-page-node-id="SXQ0Gm1LAI1sJZ2ADLwyFo" class="lbl"><!--pnid:pS56nKKY8aJpNDzhIZwZIk-->每日参与上限</div></div>
+    <div data-page-node-id="sbOGZ70DiVfP3rab5xoJyG" class="stat"><div data-page-node-id="Bmh6Vm0MErDGFe9kY7RCFX" class="num"><!--pnid:IipQRc7c0ncCM0vcEUtXLV-->3<small data-page-node-id="cpv7Akb2XFNNOVOQAms9Is"><!--pnid:sR5N1u45zgv6V5hwQtwLK8-->档</small></div><div data-page-node-id="vB1jS2VEqoDu1fMnfSALin" class="lbl"><!--pnid:lkzOHAQN7UEOD8vq37qXBF-->送礼奖励档位</div></div>
+  </div>
+</div>
+
+<div data-page-node-id="cK4iGaRQlvE2w5lf1zpS1F" class="wrap">
+
+  <div data-page-node-id="AzFnQPx7DaD6CC1ZkkJDdQ" class="nav">
+    <a data-page-node-id="h1nVp5WnVLpzN54g4lgRpA" href="#s1"><span data-page-node-id="fkMODIjbtjQT9D1xLhzCcX" class="n"><!--pnid:PpuJenZxoDNLyG9sfv13ye-->1</span><!--pnid:1pDwUIQV2z95VD07Ou1dnT-->奖励对象与时间</a>
+    <a data-page-node-id="p8BTSkP1RmQMhFoWLlZbKZ" href="#s2"><span data-page-node-id="bE6dQ1AjIXrDM3Wx6P8WBv" class="n"><!--pnid:YB9853qtkUAPWpSaZF7f4u-->2</span><!--pnid:SKggZuHYYVyIdQ3u7Kj0TV-->注意事项</a>
+    <a data-page-node-id="2FDmLeFRdbJDbk3CeNEu3g" href="#s3"><span data-page-node-id="ViJLW76wDHgs1QFVsUqIIv" class="n"><!--pnid:RykwmcqMzac6BgRAbwuyB3-->3</span><!--pnid:70vDPR3MqzBba5OexERJ31-->奖励详情</a>
+    <a data-page-node-id="ErJSNEWRmM9P0KSbO89Iro" href="#s4"><span data-page-node-id="muyiz3swG4j0pOinxBPWlI" class="n"><!--pnid:frnJH2yA6kSJhNewe41IoL-->4</span><!--pnid:YLPLuacAvEagutqVGMsCjZ-->参与流程</a>
+  </div>
+
+  <!--pnid:3fxu74ZNhNYbxXqqGku0DN--><!-- SECTION 1 -->
+  <section data-page-node-id="XOayAFuY9shsriv14olOz2" class="sec" id="s1">
+    <div data-page-node-id="e3VadBFTMsUbYKST5EAyyr" class="sec-head">
+      <div data-page-node-id="pZTuIEmIPNcMWo5VtW4eU5" class="sec-ico i-purple"><svg data-page-node-id="fHJCdBDziARkhIJeDb7U85" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><circle data-page-node-id="eolKzr029Ky9LwjG7GTg9w" cx="12" cy="12" r="9"></circle><polyline data-page-node-id="fChkQm9okQuWAxtgFIU1Vc" points="12 7 12 12 16 14"></polyline></svg></div>
+      <div data-page-node-id="3ShKYwgHEMyEIsCM8ufCCn"><div data-page-node-id="26FwitItZOnmGboXdITFLy" class="en"><!--pnid:ZsloThW57hxeWRjx3wwBpa-->Part 01</div><h2 data-page-node-id="npQPgYts1ORMJ8Oy7Sfuiu"><!--pnid:RHEa0CCmAE8AusefuljYYh-->奖励对象与时间范围</h2></div>
+    </div>
+    <div data-page-node-id="CiIJ5eyjeL9fx3Nb8DgZgA" class="tl">
+      <div data-page-node-id="Az2SoebiNoArQcyBg5rXkd" class="tl-title"><svg data-page-node-id="hmrD3QsDCIWGfc8BAq30lm" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24"><rect data-page-node-id="CbF1m8IucBYSZM2zKZQo4X" height="16" rx="2" width="18" x="3" y="5"></rect><path data-page-node-id="dgDE5yhsOHzUKzxA0JYslt" d="M16 3v4M8 3v4M3 11h18"></path></svg><!--pnid:nwf2EkB9ihpB5ZqTnQsyJO-->累计充值的统计窗口</div>
+      <div data-page-node-id="xI6onhdmAJEFBnn5GzpVzt" class="tl-bar">
+        <div data-page-node-id="XpdVDjG0GtTSlxY0GjCmu0" class="tl-node s"></div>
+        <div data-page-node-id="sIlreKDjwVjkpDiIeeSdXG" class="tl-line"><div data-page-node-id="mrDSOTpVeKdRxLNyUpwZqc" class="tl-now"></div></div>
+        <div data-page-node-id="ompoBTqHkbHc4JtdThjctQ" class="tl-node e"></div>
+      </div>
+      <div data-page-node-id="JT0LwquADdWNEjJIXifs5e" class="tl-labels">
+        <div data-page-node-id="LQzX0WACNH1tjaDro635Jg"><b data-page-node-id="34Y3cH67iZm0b60sDeox4Z"><!--pnid:TAFfkhqVhEwVtiwkt08mIm-->承接之前 24 小时</b><!--pnid:ZKPv78XDfou0hMhB8d1KAp-->起算点</div>
+        <div data-page-node-id="RMAmf26JDhMgsvDaeGFCnZ" class="mid"><b data-page-node-id="SYAHz3bIinvRIZyltOZYbf"><!--pnid:1YLx15vCbGCoQaUIcG2a2x-->承接时刻</b><!--pnid:PZ5IaYTJrnYcLIXbv8BbY3-->队长完成承接</div>
+        <div data-page-node-id="gTklzoBXO8snABB1mCmdt4"><b data-page-node-id="DP7b4FTEX3sl4w25zqWzyS"><!--pnid:Mjab1dN8mlxA31oYsnNTU1-->承接之后 14 天</b><!--pnid:p5WUq2dqG3thv5GJa3gykM-->截止点</div>
+      </div>
+      <div data-page-node-id="Ac3i5s1iEGBWTitgQLjCp2" class="gate">
+        <div data-page-node-id="GTFzuVDDN5eMBiR0xu1pju" class="gi"><!--pnid:rAxkKYhAtuDLCHmlr8En9u-->98元</div>
+        <p data-page-node-id="H7xzCl1q3WcABHbN4AhIB4"><!--pnid:yIChbHO99zCiCsdCj5OCKn-->用户在此窗口内<b data-page-node-id="tzv1xhAzTDWZffyKkqP7cO"><!--pnid:xprBD9AoFfrJoo1MbtxVWb-->累计充值达到 98 元</b><!--pnid:T8y0FqJSiYhZwm9gqTuaUn-->，即可参与该政策，并展示在承接详情面板；在时间段内完成相应送礼任务可获得对应奖励。</p>
+      </div>
+    </div>
+  </section>
+
+  <!--pnid:bqnGTNYudfAKnxPSxBmq9A--><!-- SECTION 2 -->
+  <section data-page-node-id="6oAipZ8IoNjTLZpqJMrjzP" class="sec" id="s2">
+    <div data-page-node-id="IcEll0EqLB6DlwvwFCxPe6" class="sec-head">
+      <div data-page-node-id="PQh02GB1LV3aBpnAWK04U2" class="sec-ico i-orange"><svg data-page-node-id="FJaHKSUJSIT2l62DTK61iH" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24"><path data-page-node-id="W0hu0n0vs73UvGnKFDelyk" d="M12 9v4M12 17h.01"></path><path data-page-node-id="t41Hb5EMyGZKBvLP6aOEfY" d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path></svg></div>
+      <div data-page-node-id="XGSZwnlVvSnBIRxzZ6Ejn6"><div data-page-node-id="w6onbp2TABXgVyNCeBZVJA" class="en"><!--pnid:ItY95v1feOaVMBOyPp8WCv-->Part 02</div><h2 data-page-node-id="3HfbzjACFY732czBIpkj4b"><!--pnid:4lJEd8iKTcini2cN2Iugru-->注意事项</h2></div>
+    </div>
+    <div data-page-node-id="tH2DCV5jx6EzGpKH2L6ZHQ" class="notes">
+      <div data-page-node-id="696Ed3CpzRmV1QY0KkBga3" class="note hot"><span data-page-node-id="g8MbxPoXwWE7MiMyCEUiZQ" class="nn"><!--pnid:49ZxwiQ55GEO2QNX4CQZQq-->3.1</span><p data-page-node-id="3kalu6agk6ElGcEVsLGfxt"><!--pnid:VNs2MTkxp8NH0Fh1Ch0WqY-->每日参与承接流水包活动的<b data-page-node-id="NhWgJpbxPgK9IKlSbAPT4A"><!--pnid:Or9fjXE7ZEQG6UIgurLfHP-->上限为 <span data-page-node-id="T1wULCJH0CJJHSL40dQW3K" class="mark"><!--pnid:lmdraq6gYeYL8dW0tcbNjH-->3 个</span></b><!--pnid:I0JcUSVcrA0ilIM0UBkdO2-->，超过以后不再计算奖励。</p></div>
+      <div data-page-node-id="5soy4FoTcDM3qAItZTsxtd" class="note"><span data-page-node-id="HVSNzUTX56tcARgimjR97i" class="nn"><!--pnid:Aw73r1lXiIGbRCh3wijpe4-->3.2</span><p data-page-node-id="8g9S0HGWM3CfHFLOYDO6OH"><!--pnid:SGlzgBWzqDCejxeMNf2Orb-->用户需累计充值 <b data-page-node-id="0snKG2lLhjlhElnoSwEq6g"><!--pnid:KOcKwnxa35xCJnZDc6mAN0-->98 元以上</b><!--pnid:oOHy6IZaaagvgMgwiHmtU3-->（承接前 24 小时至承接后 14 天内）才可参加，并展示在承接详情中。</p></div>
+      <div data-page-node-id="EX6nW7EQs4Cu9f4GqFchYD" class="note"><span data-page-node-id="zX4sPv9J18ASEnUgAm8RCy" class="nn"><!--pnid:7lwYJasl5nfmteNVh2Y2iE-->3.3</span><p data-page-node-id="vzw863asxQLlEDsYauEwPK"><!--pnid:B8pnsX0PUrjzkAJV9kqupS-->送礼金额<b data-page-node-id="Qk1cI5hFRNPEOK9hfm7WqO"><!--pnid:NyQ1QrwLgG2ZW50gW9ILz0-->可累计</b><!--pnid:eezkLBbM9SLgJblHnVbFwC-->；参与活动后送礼 <b data-page-node-id="wGUjJRN6De6gn2NMypyDVs"><!--pnid:yLZQSvBYybOvNPKsOK7teh-->388 元</b><!--pnid:UGL7bbdpzt48vC0fG5eGyX-->，可领取全部阶段奖励 <span data-page-node-id="xDbB1byuhRGI5jDs9ILE8h" style="color:var(--ink3); font-size:12px"><!--pnid:O788iM3oBE7xC8thAxhJNm-->（原文表述见底部提示）</span><!--pnid:CFEscktVvPARR6rxVXdK9k-->。</p></div>
+      <div data-page-node-id="ezjWs7tgBlIaraiUzs7FmI" class="note"><span data-page-node-id="zU3ldM4ClkbScAkdfEhKNq" class="nn"><!--pnid:1CLN30mJSJm3rmyamjD4aa-->3.4</span><p data-page-node-id="VjFlgWjREz6mgMSZBNR0rL"><!--pnid:P6ViXWdDYlQLjvQABc6IcS-->：指队长获得的特殊紫晶礼物送出后，<b data-page-node-id="LWxoYhyrxCscQD6Gr0oIDq"><!--pnid:kTZAOsO1jF0uvhSEd4K50Z-->收礼方</b><!--pnid:EehZw1sJMDKvmrKBEIlCfE-->可获得的头衔、挂件、气泡、麦位等奖励。</p></div>
+      
+      
+    </div>
+    
+  </section>
+
+  <!--pnid:3t6MB6zDQaCk2RbLd7w6Cr--><!-- SECTION 3 -->
+  <section data-page-node-id="SJZ1ni72OJqJMdoHpleZn9" class="sec" id="s3">
+    <div data-page-node-id="TK1Hc9wrjDXQEHCPSpic8W" class="sec-head">
+      <div data-page-node-id="sAEBjOFd1MOIW0xEPPulEr" class="sec-ico i-pink"><svg data-page-node-id="nfIQrIZMsqKPaFNB66wEOO" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><polyline data-page-node-id="IJmnrAlbbngvHSvEjUknLc" points="20 12 20 22 4 22 4 12"></polyline><rect data-page-node-id="cZIlRl88ykN7hBmZSZRWhG" height="5" width="20" x="2" y="7"></rect><line data-page-node-id="KFpnH1d9Ef4OI5FcymEYFG" x1="12" x2="12" y1="22" y2="7"></line><path data-page-node-id="bkFU4y78bt1v8zZcDrn4t4" d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path><path data-page-node-id="BagOIdQrvhr9Y2nUFOJvpS" d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg></div>
+      <div data-page-node-id="0yaon9Hze5bqWQvSzWGkPw"><div data-page-node-id="ZZ4rbZR1DOiFDjOz5tKy2D" class="en"><!--pnid:uBghap5daBdhyCWKcXkqwB-->Part 03</div><h2 data-page-node-id="A41XaOkS2j3eNPqz5edDao"><!--pnid:95I4KNcce9qx7i9UysigFM-->奖励详情 · 三档对照</h2></div>
+    </div>
+
+    <div data-page-node-id="MVYZQbPicUnJAn8qvVZXrp" class="tiers">
+      <!--pnid:DFb2FOXMLFqTEDNzD3FKox--><!-- 档位1 -->
+      <div data-page-node-id="ynRl0PXrVWBtPFiCA4tiLp" class="tier t1">
+        <div data-page-node-id="BIDkflw6AylyewKzWozPyg" class="th-top"><div data-page-node-id="LfhPcQL25Fv5Wsj2ETad04" class="lv"><!--pnid:6kYl0l717eeCKR2aHjXMVk-->第一档</div><div data-page-node-id="tK2PBQRhvUT8MuykQFncRy" class="amt"><!--pnid:BjxJJyJudTB7FrvSSdtaA6-->≥ 18 <small data-page-node-id="UlKs7CfcOF4a6ETp2mfaKV"><!--pnid:SeeKEETIkfco1g3wXoERyN-->元</small></div></div>
+        <div data-page-node-id="NA3hg7DNBHuPVgnjRTmUsy" class="th-body">
+          <div data-page-node-id="oNgVafcJbPyEmfCqpfV2WQ" class="trow"><span data-page-node-id="BV0ISZ4JqsLjvi2POUVMjq" class="ti"><!--pnid:xEM0OpzmcRd983z43yRn5G-->分</span><div data-page-node-id="D2MnAhSKvdS0adtizEL0BG" class="tc"><div data-page-node-id="UGLE7q3YOCmzdmauRna4pV" class="lab"><!--pnid:A6rU6tRkXLT9Ogf9qhkOJ6-->奖励队长游戏分</div><div data-page-node-id="ERApbi9Ii0eERAeyLwaYd0" class="val"><!--pnid:CUAIFqck0k0m0ExlOY0rPZ-->100 分 <em data-page-node-id="tvwGMtwLIHpq9AAlPKNgqm"><!--pnid:9mmxAvK3XAPmt8FmzHJ23w-->（自研游戏为100分）</em></div></div></div>
+          <div data-page-node-id="yYbpsdcy1fen8DGhlnvxsn" class="trow"><span data-page-node-id="v8Q2GBNst9GBQookLBKSHt" class="ti"><!--pnid:CUMiFBIJbSAhK0FrF7PkCs-->礼</span><div data-page-node-id="a2c2EKvAQWy7XYMdpcTG8d" class="tc"><div data-page-node-id="i7SHtoAts2aDFWMF2D2bsA" class="lab"><!--pnid:giZ0kE5uIyzUG65wHPwVZA-->特殊紫晶礼物</div><div data-page-node-id="4cxZGqH8S7KAXjUwozqcWa" class="val"><span data-page-node-id="hT6KpFybzlzA6sIW1bpGoG" class="gift"><!--pnid:zeU3GBFCWjMh7FZExWIK9M-->天蝎小宝宝（18紫晶）×1</span><br data-page-node-id="V5rHdbhiHBaEBfakZDCNuP"><span data-page-node-id="3i8KKbbvAGL2UCToECYjf1" class="pkg"><!--pnid:MXL2iQyhh53AJiuGff2vEm-->100元流水包</span></div></div></div>
+          <div data-page-node-id="JdDeBfDntkEmRRegHqHfNc" class="trow"><span data-page-node-id="SEame14xBfDuN2ci7CJbi1" class="ti"><!--pnid:akiWm1cHMgDSrwcDzLzz0m-->献</span><div data-page-node-id="GFOYIXqmphUsrdDF7ec2Nn" class="tc"><div data-page-node-id="LcKmUFEvo4mECdPN4h3igZ" class="lab"><!--pnid:NXZbCCIhLb8A8X5G0Q5Ldr-->奖励贡献值</div><div data-page-node-id="r8CHLfkauFaEDqcdBugGDh" class="val"><!--pnid:bJLZUPSlLzrrOOouKSkgLL-->2000</div></div></div>
+          <div data-page-node-id="Ph3B7PEVgFfG2UynKXmugO" class="trow"><span data-page-node-id="qAtg4BGs125Uu9QbEgUO1y" class="ti"><!--pnid:zO5q6hEIBmdmPPnOJC78nC-->虚</span><div data-page-node-id="Py4IGaksqwnUZcsFwBMleI" class="tc"><div data-page-node-id="aRlXonQ5rEtCcREJWplfds" class="lab"><!--pnid:nDeP9oZyNHjwPlNiGbe36q-->虚拟奖励（收礼方获得）</div><div data-page-node-id="Gm8f4xo3A2ZBiUVPvfHQAq" class="val"><span data-page-node-id="xX7j30Q4JnbKwAgUKQuY4W" class="virt"><!--pnid:t7xqV97gBDQSVuAlOPrcOF-->特殊紫晶礼物送出后，收礼方可获得 <b data-page-node-id="PJQC3RrLPDXljNuj6uzjBE"><!--pnid:T3QiYTxkxviCNikzSSdANJ-->2天「不负遇见」头衔</b></span></div></div></div>
+        </div>
+      </div>
+      <!--pnid:PbUkqP3S3fb9SvwhtekW90--><!-- 档位2 -->
+      <div data-page-node-id="e5LGvAEIYAecb8eUmmtdvD" class="tier t2">
+        <div data-page-node-id="Ul2H3gWLEuGa3c1H5FBkUv" class="th-top"><div data-page-node-id="Qj8qkztB7xUxv6BipAjgF7" class="lv"><!--pnid:RsvqH6lzbqit4ojOMG1Fef-->第二档</div><div data-page-node-id="lFq0oJCevy4h0kZwryqI5a" class="amt"><!--pnid:6GFe2BYDyeqHg8zqs0TtlF-->≥ 98 <small data-page-node-id="MMDBEXdbeN5iedFoIlcuVW"><!--pnid:1bQvNBnHFhSYilCv4OjZUr-->元</small></div></div>
+        <div data-page-node-id="DGNDzjuEqOrZt9Jqb1uoX6" class="th-body">
+          <div data-page-node-id="dhV45hZFGyru0b3eEXxfVf" class="trow"><span data-page-node-id="aGpIs0TsCZiSENTrLoFO2T" class="ti"><!--pnid:8QUEgxNEWHbJigkc9UIuqi-->分</span><div data-page-node-id="W2PN3zPfHCt6UVD1t2VFpc" class="tc"><div data-page-node-id="KnMx9TeoBbEr7EMfs7tYnx" class="lab"><!--pnid:4YiUocGHe3SZkdB6PD8xv8-->奖励队长游戏分</div><div data-page-node-id="37Q0QAJAPnFT7M1Cbmw3yE" class="val"><!--pnid:0n6TvNHB938zNB9ucZjiS8-->100 分 <em data-page-node-id="aHmxUgSTKTrH7zpQsS4s1K"><!--pnid:7T1tTJDqgxjuDsPJ3jtbsz-->（自研游戏为100分）</em></div></div></div>
+          <div data-page-node-id="t9PWvHE9UcmCnfy8haI25C" class="trow"><span data-page-node-id="y8jJ3veMYaxRqfwa2y27Ft" class="ti"><!--pnid:aoFtWgHQ4O3JVzD7agjH1K-->礼</span><div data-page-node-id="sBFT82wxZnaUOqEQfGwvvn" class="tc"><div data-page-node-id="jA0H8GpP5pRAQwpEZhx3qe" class="lab"><!--pnid:Sh9SKYxYVdBXTj4FqnqWsU-->特殊紫晶礼物</div><div data-page-node-id="S5LRRHSEdSyiLIOrdoaOx9" class="val"><span data-page-node-id="WO0XVa0jSj1ds1Zlu9uWJV" class="gift" style="background:var(--pink-l); color:#d81b60"><!--pnid:jTBhGORoMs79K6pRm2xhsi-->爱心耳机（30紫晶）×1</span><br data-page-node-id="buBxQ701Ncplp8EnLRFKri"><span data-page-node-id="QM1q636tikac1jIXkJtj8G" class="pkg"><!--pnid:TXXLK8ZqswTbYJhntU8v2D-->200元流水包</span></div></div></div>
+          <div data-page-node-id="rYRSQZmleRd1XqENvxEv59" class="trow"><span data-page-node-id="yN58Jq3wCQoVHCuu4sWiJG" class="ti"><!--pnid:Pyh0YH6ikOfvf9T8AWEFgq-->献</span><div data-page-node-id="8HZJICDqz9qCyczALlLvqA" class="tc"><div data-page-node-id="Wm318SR7EDjluefEI2WXxN" class="lab"><!--pnid:NxVAw9gb7OgQECWJ1M387F-->奖励贡献值</div><div data-page-node-id="yl6q1LTv9VdzmWRZnGMloX" class="val" style="color:var(--red)"><!--pnid:jWpQz3ec6toAeN2qXBTYzO-->5000</div></div></div>
+          <div data-page-node-id="UKMummEmYZ8tvHnrC0iuv2" class="trow"><span data-page-node-id="QFQdCluYmLFnGMxwKExG7l" class="ti"><!--pnid:hgmTVaq0WGrjUUIMKrxZg7-->虚</span><div data-page-node-id="UuEbWwoawBjTP0cAZvrFVD" class="tc"><div data-page-node-id="DwUZsUgLcoZlZHNeISNJjT" class="lab"><!--pnid:tk5qCIgEohCA0TJs9gCaF0-->虚拟奖励（收礼方获得）</div><div data-page-node-id="spCCdGDT3lFfcozEmERXmH" class="val"><span data-page-node-id="T9iS6raAI4k3wgogdU2bw9" class="virt"><!--pnid:vgBTZ4NzIxlfZWnxkgHGFN-->特殊紫晶礼物送出后，收礼方可获得 <b data-page-node-id="e1V5V6glB60kiwyQgZf0i8"><!--pnid:idYB69LWRNrDVywr8UwsaL-->2天「送你花花」挂件</b></span></div></div></div>
+        </div>
+      </div>
+      <!--pnid:TfR9Q2hrAtMjS9Rb5bEjRI--><!-- 档位3 -->
+      <div data-page-node-id="wtCTzFUHfcN9zXU6WhtPDu" class="tier t3">
+        <div data-page-node-id="8qHlQSkzBPD73L2YwS2avr" class="th-top"><div data-page-node-id="0PTZUDzYKh6mStrpRFybel" class="lv"><!--pnid:PD2BlMMypaZ0WAjwslnxC3-->第三档</div><div data-page-node-id="EirjH0BVZXEv8ZKFu21U9l" class="amt"><!--pnid:be9Z0srjvMFKQOHn6t0PS8-->≥ 388 <small data-page-node-id="h3Iaolxhc6j3DfQxGalBgF"><!--pnid:DHkOX1v962eDzuyRxQn8jR-->元</small></div></div>
+        <div data-page-node-id="ntW5vqm6v9qjdm18lSpnFZ" class="th-body">
+          <div data-page-node-id="kpg5TDAvyRtbGG5mFyvrBD" class="trow"><span data-page-node-id="uFny6DY2q8uHB07VI8YKFl" class="ti"><!--pnid:Rlbxs2JM343VvpM5zPWpYt-->分</span><div data-page-node-id="v9hKr1WWTT4wu8AD4Bngpr" class="tc"><div data-page-node-id="FtiPtsXKm7x45Fj1dvTJls" class="lab"><!--pnid:BK5Ck1PndIelOXaiJOaZXf-->奖励队长游戏分</div><div data-page-node-id="NDCykGRruDAhRoQfQjQyZj" class="val"><!--pnid:TuyXQw3wSruDc9QClmw0Cp-->100 分 <em data-page-node-id="PEg2LUJlbXkFCGZVKTKvKQ"><!--pnid:w2ESpZYVr81Ejt6o2JpWzv-->（自研游戏为100分）</em></div></div></div>
+          <div data-page-node-id="sUkLeYAGcTAwpDHYmRBGbN" class="trow"><span data-page-node-id="qdfBZwvvXpVdPCCS9nrJy6" class="ti"><!--pnid:Eftt6qCC8vjeFhJ34klOKE-->礼</span><div data-page-node-id="jUUDOTAsTkosCvc7vJL1wE" class="tc"><div data-page-node-id="k9Eze4t2FStkR3TxadTT0x" class="lab"><!--pnid:qV11nLBHXSxwT4NMlEGFMq-->特殊紫晶礼物</div><div data-page-node-id="iyWlfjlEPmyBLPKLI1nEVE" class="val"><span data-page-node-id="Tklx8PCEOArQ7LkIXoN7WD" class="gift" style="background:var(--orange-l); color:#c2410c"><!--pnid:GhDSvCqwhu8eLYnctypnyP-->嗨起来（52紫晶）×1</span><br data-page-node-id="18JFEItlmdYu46IyUIOz7H"><span data-page-node-id="wwreCfQtT2a0WZM1R3pL2L" class="pkg"><!--pnid:lag3uGePb7Myftc0Iod4cu-->300元流水包</span></div></div></div>
+          <div data-page-node-id="Na9NgZLDcxYjKXAv0UBzLL" class="trow"><span data-page-node-id="Hp1CyRUNMwC52uYCQYWbY3" class="ti"><!--pnid:fnGKHqNCBtjYgnjd5vmiJH-->献</span><div data-page-node-id="Ygqsk6hHLpEq2mSR9NiN3Q" class="tc"><div data-page-node-id="4aTWd8rzIlk4815TkzWlAb" class="lab"><!--pnid:tyYqQQUMGq9hVA0bS5xATX-->奖励贡献值</div><div data-page-node-id="j4aw874cPFB0GNOJr0l2N2" class="val" style="color:var(--red)"><!--pnid:62jQnwWT5i29x8rCS2aifh-->10000</div></div></div>
+          <div data-page-node-id="mUl7zH6S2MDU24I7Mx2pud" class="trow"><span data-page-node-id="AtclzLjjN0aBlYvSoLd6G8" class="ti"><!--pnid:lbquhWGwhdAAow3eah3fw5-->虚</span><div data-page-node-id="s98dh6PI4hoqNsA6meOwwf" class="tc"><div data-page-node-id="gJ9FfPtyMk1yrCYASPXDjc" class="lab"><!--pnid:MRCyJMz5EtIi50P9H2avRq-->虚拟奖励（收礼方获得）</div><div data-page-node-id="5wRH2L1021mJXljzhEg93Q" class="val"><span data-page-node-id="VPNflg6eRMewmTqwAb5CCT" class="virt"><!--pnid:gbN2oVD9griHsbClbECZzS-->特殊紫晶礼物送出后，收礼方可获得 <b data-page-node-id="cfR9wTXbp9NCDeQKqkISK4"><!--pnid:L1xtNxAYQ0O6y7cgGGQ30a-->2天「神豪气泡」气泡</b></span></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!--pnid:CxmXugkQ7Z6FV4wvPQEVZ5--><!-- 原表 -->
+    <div data-page-node-id="pOQeDC8lBjVdMpuAwxh5v6" class="tbl-wrap">
+      <table data-page-node-id="xt3UBrorlUGqrXF1DqdOM6">
+        <thead data-page-node-id="JTCfhBDm5Hu1qoZEi0jsqm"><tr data-page-node-id="bbEwinO4MS2QwJ7D8pEFbG">
+          <th data-page-node-id="uWX6D0BcsRViQbDMvaTo2w"><!--pnid:GivCtyrPlF3id52fXBpUj1-->老板送礼金额（元）</th><th data-page-node-id="qU1ozlHeebcP2M8VO5GBcA"><!--pnid:ZkIjGdDy0TNYv4n2mVASvB-->奖励队长游戏分</th><th data-page-node-id="aK3Gmhjpm29gjFBAdDde04"><!--pnid:UOvbruCytK9Bj5kaiLOING-->特殊紫晶礼物</th><th data-page-node-id="Bf91F0WVzN2L2H3aUJqKod"><!--pnid:SmBhsrHie8NYScuBqjpCUh-->奖励贡献值</th><th data-page-node-id="3R0UAsFMN74o3xzFX0jKj3"><!--pnid:HrVJI4n3eTHeiympjDOEmK-->虚拟奖励</th>
+        </tr></thead>
+        <tbody data-page-node-id="AliYAeV1kWxv0M1iceaoCy">
+          <tr data-page-node-id="BuL2nPznI0WLlEWeqX3QTp">
+            <td data-page-node-id="iBLa64DCsAg8Fvdn4hIJ2B" class="amt-cell"><!--pnid:PDdKeirCU4oG75PBOdBiV7-->≥18</td><td data-page-node-id="KqpbZZhUA86MLsGb2tuBHC"><!--pnid:9kfs8kJjDY9rVBsKWwySfL-->100分（自研游戏为100分）</td>
+            <td data-page-node-id="OdQmEZ5VPC6RzXgsiYh9Di"><!--pnid:CtJL8HgwnpcLaKV77KPN8s-->天蝎小宝宝（18紫晶）×1个<br data-page-node-id="zZX6ZWphUjJnJx9q88WBX9"><span data-page-node-id="FLww5Kq79DeumybEDjJm6r" class="mark"><!--pnid:BYxhYWHu2cHAZiHHkFsU4R-->100元流水包</span></td><td data-page-node-id="IsGed7PW0azf9aTtE3MHU6"><!--pnid:MebaEsKeBJlU7aW2jmBfsQ-->2000</td>
+            <td data-page-node-id="qqzN6fjXeI9ZuZ4Ga7orsv"><!--pnid:OXQaFnbMsQideHE8UgLWTV-->特殊紫晶礼物送出后，收礼方可获得2天"不负遇见"头衔</td>
+          </tr>
+          <tr data-page-node-id="bOGFf1kceTwAOv6TwbaGcP">
+            <td data-page-node-id="jUur0WpJ8oAEbxw9mGEbC0" class="amt-cell"><!--pnid:MOmf4neZEo8fJVOLedfFvZ-->≥98</td><td data-page-node-id="PeP5Tx2rG9NSd5ixoiEUhq"><!--pnid:sbhbrQSToqyUiZUB55CnHd-->100分（自研游戏为100分）</td>
+            <td data-page-node-id="atUhZAlq3RQealgzi57gAE"><!--pnid:ShKmt6IKKDcxDjL6j3vgAD-->爱心耳机（30紫晶）×1个<br data-page-node-id="z9nZ2jQy2kkwgf5TjS65I2"><span data-page-node-id="Sd1ZaETLCeFC1hqHkt9KwC" class="mark"><!--pnid:YavLiMNo5rxZrUCpZAn68t-->200元流水包</span></td><td data-page-node-id="18xXOA4nj98eAjaHc9tSC0" class="amt-cell"><!--pnid:0O4v2w42acoEe04jmOC8bS-->5000</td>
+            <td data-page-node-id="mUnBGCeioKNXzjKLYamTYb"><!--pnid:TX1NtoYRKcIODvdYMEaq6O-->特殊紫晶礼物送出后，收礼方可获得2天"送你花花"挂件</td>
+          </tr>
+          <tr data-page-node-id="U7MA5H4WFRUk3FM8Mm9OmG">
+            <td data-page-node-id="FTeyDQCz6ZDhjO09Do61p2" class="amt-cell"><!--pnid:tmSHAu5BcpYmRuB5Ph48Sc-->≥388</td><td data-page-node-id="EHrZCkSna71eGBWJfimGdH"><!--pnid:qF1SFFlsdN26RdaPQyiHBx-->100分（自研游戏为100分）</td>
+            <td data-page-node-id="ywPyXuB0BfuaYj5PUcIPHS"><!--pnid:J0FfkG4F9GDO2GzdwB48F5-->嗨起来（52紫晶）×1个<br data-page-node-id="gIG5SlFKI73L4vypBR3p2j"><span data-page-node-id="gycnVFHfOVGX3vMvqwr3NB" class="mark"><!--pnid:P5IikR5ItwQQ3b0kpweZXd-->300元流水包</span></td><td data-page-node-id="cLC46612yDNjRabTGM68HL" class="amt-cell"><!--pnid:qiI5K6GF8h7GhjEFCRW2pG-->10000</td>
+            <td data-page-node-id="zTLAY7yaFc5Dke6bfA1J6M"><!--pnid:b9o3Uhe4hMlxYofURZDorQ-->特殊紫晶礼物送出后，收礼方可获得2天"神豪气泡"气泡</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!--pnid:ceLP6jUTOLOsAI7Dvkv9tN--><!-- SECTION 4 -->
+  <section data-page-node-id="FNGF9KX4avSoa7PMKTkeyW" class="sec" id="s4">
+    <div data-page-node-id="vWrQKZpZ0U9DDGWDcefh2Y" class="sec-head">
+      <div data-page-node-id="64pI4B7FB7mXWRnwGPWBpZ" class="sec-ico i-teal"><svg data-page-node-id="YIx0jgqBhkfmspD0XnYTWt" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><polyline data-page-node-id="ZAEiZFP1UUNqV6fML2pPDh" points="20 6 9 17l-5-5"></polyline></svg></div>
+      <div data-page-node-id="PCstBhejFxPHR2jjDEXcpW"><div data-page-node-id="e9kmDJcLzG29IEfMVNhtbx" class="en"><!--pnid:9uZ1oQItJIMDP6RMg6rihu-->Part 04</div><h2 data-page-node-id="SWCBqOBTRqvWrd4wETnV0W"><!--pnid:IvVnEs50PFpJz91rA8UgeR-->参与流程</h2></div>
+    </div>
+    <div data-page-node-id="6EI37KR59Yp1WQRvxnfilE" class="steps">
+      <div data-page-node-id="ul0T7Av2f8cRalJFkqQZfM" class="step"><div data-page-node-id="DuDIFDUHoqDgmFbrYlEFcN" class="sn"><!--pnid:5anxK2U0YjgEioPHXUskVj-->1</div><h5 data-page-node-id="H5OYaxdTnHl6aLIPGfvArq"><!--pnid:LVCMYB3lYf1zM8NVZRAKV5-->用户充值达标</h5><p data-page-node-id="RZXHfcEYXNNz5vHZ9p4IIR"><!--pnid:wszHPEQ0M5NjhzQm4RfsD4-->窗口内累计充值 ≥98 元</p><span data-page-node-id="aNyvfa3NSiSXg8dKgCSAbu" class="farr"><!--pnid:8KDIlGHpmYFjNYDmP8ZyIM-->›</span></div>
+      <div data-page-node-id="s428f0IQ0HSi8DdX0FblWZ" class="step"><div data-page-node-id="wy2EDYySbuomZQLtDUD9Xc" class="sn"><!--pnid:3PMB3OKgOacC1uyx24ntF6-->2</div><h5 data-page-node-id="hIbFvxWqSbWbNJPcN1wdl3"><!--pnid:D34iy16M6RrKmCLX7RpbhC-->展示在承接详情</h5><p data-page-node-id="5NgnSTJgnFYxwMp25pwuXx"><!--pnid:e2MY0VMS2MZqHRbVyS3HTB-->活动资格与进度可见</p><span data-page-node-id="5Uag3MORaBXHXVZoSXxLUO" class="farr"><!--pnid:reb1yBMSPhBa6ywoO87M9h-->›</span></div>
+      <div data-page-node-id="nYgzEwh8JjYRrICQyd6g9K" class="step"><div data-page-node-id="VfhsnEbM4ofYSGU5WILLhL" class="sn"><!--pnid:h6dn0a99Yi2hE363LZGiMY-->3</div><h5 data-page-node-id="PxrhyMcmL5J7Q5LYa1fAbe"><!--pnid:OTv0CMh6LChqiYIB19nDnS-->老板送礼（可累计）</h5><p data-page-node-id="3QMhxcB4dkSHYoSCkfgJbe"><!--pnid:oP0bGbvXuPSWE846faMXyO-->达 ≥18 / ≥98 / ≥388 档</p><span data-page-node-id="3iZY7ivLkkBGSKVcqDEC2q" class="farr"><!--pnid:ovoX0I0xjs2q54n0IVxEMA-->›</span></div>
+      <div data-page-node-id="B1W3aVpUv0lRNuZjMqIjap" class="step"><div data-page-node-id="cXCt0UkHgXI4ED1F1a5UUs" class="sn"><!--pnid:npptEoMUOuY9ZBk20pneiD-->4</div><h5 data-page-node-id="5Z7SQbnZayPIh2ec3OHwK7"><!--pnid:qbJOLIqUBexzAhNRx7j2EX-->队长领取奖励</h5><p data-page-node-id="KCNvtFT2TUGBDQSRJozCo8"><!--pnid:pDsnEmvcadlZVA8kJxqjdA-->游戏分 + 紫晶礼物 + 贡献值</p><span data-page-node-id="pPh2GdEot4Ls6L2R2F3Dq1" class="farr"><!--pnid:jQLmh3lW3jR33oYlc2yLcL-->›</span></div>
+      
+    </div>
+  </section>
+
+  
+
+</div>
+
+
+</body></html>

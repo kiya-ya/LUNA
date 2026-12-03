@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html data-page-node-id="rBO6oWeIBmmFvq9RnDfkvc" lang="zh-CN"><head data-page-node-id="BzFBLKulqIzY1qPr3LuzX0">
+<script data-page-node-id="wG6KAGaQFjrMBsrlJrl8we" src="/course-pages/inject.js"></script>
+<meta data-page-node-id="uLBghGiecYUmdRiWXelmVC" charset="UTF-8">
+<meta data-page-node-id="unBnPjUm7vf1bUEuGT6saa" content="width=device-width, initial-scale=1.0" name="viewport">
+<title data-page-node-id="tS12J9iwbAeYBQtg7ZcW9v" data-pnid-children="yyMtiMfiMDQBQJTVFEDP6T">队长承接政策 · 完整讲解图示</title>
+<style data-page-node-id="bMj06wpxRs0hmSRhAf1USQ" data-pnid-children="zVYMSMUDlll8UiIy8yyhph">
+  :root{
+    --purple:#6d5efc; --purple-d:#5646e0; --purple-l:#efedff;
+    --pink:#ff5c93; --pink-l:#fff0f5;
+    --teal:#0fb9a4; --teal-l:#e6faf6;
+    --orange:#ff9f43; --orange-l:#fff5e8;
+    --blue:#3b82f6; --blue-l:#eaf2ff;
+    --red:#e5342c; --red-l:#ffefee;
+    --ink:#262a3a; --ink2:#5b6178; --ink3:#8b91a7;
+    --line:#e9eaf2; --bg:#f5f6fb; --card:#ffffff;
+    --shadow:0 10px 34px rgba(60,60,110,.08);
+    --shadow-s:0 4px 16px rgba(60,60,110,.07);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",-apple-system,"Segoe UI",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.7;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 26px 80px}
+
+  /* COVER */
+  .cover{
+    position:relative;overflow:hidden;color:#fff;
+    background:linear-gradient(125deg,#6d5efc 0%,#8a5cf6 45%,#ff5c93 100%);
+    border-radius:0 0 38px 38px;padding:60px 56px 56px;
+    box-shadow:0 18px 50px rgba(109,94,252,.28);
+  }
+  .cover::before,.cover::after{content:"";position:absolute;border-radius:50%;opacity:.16}
+  .cover::before{width:380px;height:380px;background:#fff;top:-150px;right:-60px}
+  .cover::after{width:240px;height:240px;background:#ffd9e8;bottom:-120px;left:120px}
+  .cover .gc{position:absolute;border:2px solid rgba(255,255,255,.22);border-radius:50%}
+  .cover .gc.g1{width:120px;height:120px;top:40px;right:280px}
+  .cover .gc.g2{width:60px;height:60px;bottom:70px;right:90px}
+  .badge-top{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.5px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:7px 16px;border-radius:30px;backdrop-filter:blur(6px)}
+  .badge-top .dot{width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.2)}
+  .cover h1{font-size:50px;font-weight:800;letter-spacing:2px;margin:22px 0 10px;line-height:1.2}
+  .cover h1 span{background:linear-gradient(90deg,#fff,#ffe6f0);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .cover .sub{font-size:18px;opacity:.92;font-weight:400;letter-spacing:.5px}
+  .cover .sub b{font-weight:700}
+  .cover-stats{display:flex;gap:14px;margin-top:34px;flex-wrap:wrap;position:relative;z-index:2}
+  .stat{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:14px 24px;backdrop-filter:blur(8px);min-width:126px}
+  .stat .num{font-size:28px;font-weight:800;line-height:1}
+  .stat .num small{font-size:15px}
+  .stat .lbl{font-size:12px;opacity:.85;margin-top:6px;letter-spacing:.5px}
+
+  /* NAV */
+  .nav{display:flex;gap:12px;flex-wrap:wrap;margin:30px 0 8px}
+  .nav a{text-decoration:none;color:var(--ink2);font-size:14px;font-weight:600;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 18px;display:flex;align-items:center;gap:9px;transition:.2s;box-shadow:var(--shadow-s)}
+  .nav a:hover{transform:translateY(-2px);color:var(--purple);border-color:var(--purple)}
+  .nav a .n{width:24px;height:24px;border-radius:7px;background:var(--purple-l);color:var(--purple);display:grid;place-items:center;font-size:12px;font-weight:800}
+
+  /* SECTION */
+  .sec{margin-top:46px}
+  .sec-head{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+  .sec-ico{width:52px;height:52px;border-radius:15px;flex:none;display:grid;place-items:center;color:#fff;box-shadow:var(--shadow-s)}
+  .sec-ico svg{width:27px;height:27px}
+  .sec-head h2{font-size:26px;font-weight:800;letter-spacing:.5px}
+  .sec-head .en{font-size:12px;color:var(--ink3);font-weight:600;letter-spacing:2px;text-transform:uppercase}
+  .i-purple{background:linear-gradient(135deg,#6d5efc,#8a5cf6)}
+  .i-pink{background:linear-gradient(135deg,#ff5c93,#ff8a5c)}
+  .i-teal{background:linear-gradient(135deg,#0fb9a4,#38d6b0)}
+  .i-orange{background:linear-gradient(135deg,#ff9f43,#ffbe3d)}
+  .i-blue{background:linear-gradient(135deg,#3b82f6,#5b8def)}
+  .i-red{background:linear-gradient(135deg,#e5342c,#ff6b5c)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+  .pad{padding:26px 28px}
+
+  /* 新用户定义 卡片 */
+  .def-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .def{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:var(--card);box-shadow:var(--shadow-s)}
+  .def .dn{flex:none;width:32px;height:32px;border-radius:9px;background:var(--purple-l);color:var(--purple-d);display:grid;place-items:center;font-weight:800;font-size:12px}
+  .def p{font-size:14px;color:var(--ink2)}
+  .def p b{color:var(--ink)}
+  .def.no{border-color:#ffd6d2;background:#fffaf9}
+  .def.no .dn{background:var(--red-l);color:var(--red)}
+  .def.no p b{color:var(--red)}
+  .excl{display:flex;gap:12px;align-items:center;background:var(--red-l);border:1px solid #ffd6d2;border-radius:12px;padding:14px 18px;margin-top:16px;font-size:14px;color:#a51f18}
+  .excl svg{flex:none;width:20px;height:20px}
+  .excl b{color:var(--red)}
+
+  /* 承接成功 三条件 */
+  .cond-flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+  .cond-card{flex:1;min-width:230px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 20px;box-shadow:var(--shadow-s);position:relative;text-align:center}
+  .cond-card .step{width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;display:grid;place-items:center;margin:0 auto 12px;font-size:13px}
+  .cond-card h4{font-size:15px;font-weight:800;margin-bottom:8px}
+  .cond-card p{font-size:13px;color:var(--ink2)}
+  .cond-card .hot{display:inline-block;margin-top:10px;font-weight:800;color:var(--red);background:var(--red-l);border:1px solid #ffd6d2;border-radius:9px;padding:5px 12px;font-size:14px}
+  .cond-card .and{position:absolute;right:-13px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;background:#fff;border:1.5px solid var(--teal);color:var(--teal);display:grid;place-items:center;font-weight:800;font-size:11px;z-index:2}
+  .window{display:flex;gap:12px;align-items:center;justify-content:center;background:var(--teal-l);border:1px solid #bfe9e0;border-radius:12px;padding:12px 18px;margin-top:18px;font-size:14px;color:#0a7a6c}
+  .window svg{width:20px;height:20px;flex:none}
+  .window b{color:#075e54}
+
+  /* 奖励机制 */
+  .reward-hero{display:flex;gap:22px;align-items:center;background:linear-gradient(105deg,#f6f1ff,#fff0f5);border:1px solid #e6dcff;border-radius:18px;padding:26px 30px;flex-wrap:wrap}
+  .reward-hero .big-ic{width:66px;height:66px;border-radius:18px;background:#fff;display:grid;place-items:center;flex:none;box-shadow:var(--shadow-s)}
+  .reward-hero .big-ic svg{width:34px;height:34px}
+  .reward-hero .main{font-size:15px;color:var(--ink2)}
+  .reward-hero .main .amount{font-size:34px;font-weight:800;color:var(--purple-d);line-height:1.1}
+  .reward-hero .main .amount small{font-size:16px}
+  .reward-hero .chips{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}
+  .chip{background:#fff;border:1px solid #e2def9;border-radius:11px;padding:10px 16px;font-size:13px;color:var(--ink2);box-shadow:var(--shadow-s)}
+  .chip b{color:var(--purple-d);font-size:15px}
+  .mini-flow{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+  .mini{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;flex:1;min-width:200px;font-size:13.5px;color:var(--ink2)}
+  .mini .mi{width:28px;height:28px;border-radius:8px;background:var(--blue-l);color:var(--blue);display:grid;place-items:center;flex:none;font-size:12px;font-weight:800}
+  .mini b{color:var(--ink)}
+
+  /* 唯一性 + 多队长 */
+  .duo-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .duo{border-radius:18px;padding:24px 26px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow-s);position:relative;overflow:hidden}
+  .duo::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px}
+  .duo.single::before{background:var(--teal)}
+  .duo.multi::before{background:linear-gradient(180deg,var(--purple),var(--pink))}
+  .duo h3{font-size:17px;font-weight:800;display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .duo.single h3{color:var(--teal)}
+  .duo.multi h3{color:var(--purple-d)}
+  .duo .lst{list-style:none;display:flex;flex-direction:column;gap:11px}
+  .duo .lst li{display:flex;gap:11px;font-size:13.5px;color:var(--ink2)}
+  .duo .lst li b{color:var(--ink)}
+  .duo .lst .ix{flex:none;width:22px;height:22px;border-radius:6px;font-size:11px;font-weight:800;display:grid;place-items:center;margin-top:2px}
+  .duo.single .ix{background:var(--teal-l);color:var(--teal)}
+  .duo.multi .ix{background:var(--purple-l);color:var(--purple-d)}
+  .mark{color:var(--red);font-weight:800;background:var(--red-l);border-radius:5px;padding:0 4px}
+  .outcome{margin-top:14px;background:var(--purple-l);border:1px solid #dcd6ff;border-radius:11px;padding:12px 15px;font-size:13.5px;color:var(--purple-d)}
+  .outcome b{color:var(--purple-d)}
+
+  /* IM 消息气泡 */
+  .im-trigger{display:flex;gap:12px;align-items:center;background:var(--orange-l);border:1px solid #ffe0b2;border-radius:12px;padding:13px 18px;margin-bottom:20px;font-size:14px;color:#a8600b}
+  .im-trigger svg{width:20px;height:20px;flex:none}
+  .im-trigger b{color:#c2410c}
+  .chat{display:flex;flex-direction:column;gap:16px}
+  .msg{display:flex;gap:12px;align-items:flex-start}
+  .msg .avatar{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#6d5efc,#ff5c93);color:#fff;display:grid;place-items:center;flex:none;font-size:13px;font-weight:800}
+  .bubble{background:var(--card);border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:14px 18px;box-shadow:var(--shadow-s);font-size:13.5px;color:var(--ink2);max-width:900px}
+  .bubble .who{font-weight:800;color:var(--ink);margin-bottom:4px;font-size:13px}
+  .bubble .act{display:inline-block;background:var(--purple-l);color:var(--purple-d);border-radius:6px;padding:1px 8px;font-weight:700;margin:1px 2px;font-size:12.5px}
+  .bubble .goal{color:var(--red);font-weight:700}
+  .bubble .tail{color:var(--ink);font-weight:600}
+
+  /* footer */
+  .foot{margin-top:50px;border-top:1px solid var(--line);padding-top:22px;font-size:12px;color:var(--ink3);line-height:1.9}
+  .foot b{color:var(--ink2)}
+  .foot .em{color:var(--red)}
+
+  @media(max-width:820px){
+    .wrap{padding:0 14px 60px}
+    .cover{padding:38px 18px}.cover h1{font-size:36px}
+    .def-grid,.duo-grid{grid-template-columns:1fr}
+    .cond-card .and{display:none}
+  }
+  @media print{
+    body{background:#fff}.cover{border-radius:0}
+    .card,.def,.duo,.cond-card,.msg .bubble{box-shadow:none}
+    .sec{break-inside:avoid}
+  }
+</style>
+</head>
+<body data-page-node-id="VU2XfBUDyyXAlJGJeZPdbZ">
+
+<div data-page-node-id="bhST1u0KLzM1sU1V2WABF6" class="cover">
+  <span data-page-node-id="NV2KnlGjDuOI624YCzRyer" class="gc g1"></span><span data-page-node-id="Hl8HrxuWrzvZwzELMiHMuU" class="gc g2"></span>
+  <span data-page-node-id="gIMST4CMiQEuQ8FOYDZzVe" class="badge-top"><span data-page-node-id="QUBtOdaNZNBphM0xrZ0lSj" class="dot"></span><!--pnid:X0ffm62fGEonazRVrDV9oa-->政策解读 · 完整版</span>
+  <h1 data-page-node-id="GHgndLg4VXclXaExCpK9EA"><!--pnid:WwDFJVY1bukH2TCxGL5ZhR-->队长承接政策<span data-page-node-id="ISFlE39Ybv7UZkWBvD859B"><!--pnid:9mQGn5tnA3f9kU88vufFcR--> · 讲解图示</span></h1>
+  <p data-page-node-id="NBEst5JnxYrhgJOQoD9MzB" class="sub"><b data-page-node-id="xEM9c0yPyWWfD48ylLVE7D"><!--pnid:npJZLz5Lp81psjuaGV4w8F-->新用户定义</b><!--pnid:kQYIHlH5ikPPLa5scqxJqT--> · <b data-page-node-id="zdRtLgvldX0gqmTz5jhp1T"><!--pnid:1jNSpPF4ohixB5OFGCuWns-->承接条件</b><!--pnid:ISDoWxrHYYK5t5WEnMGiqQ--> · <b data-page-node-id="bUA46NwDla6s74AdXZ09AE"><!--pnid:mz24m78anLqcZ2RfKH7AvW-->奖励机制</b><!--pnid:Ho7MHgphxUgRhqwBrtyWgD--> · <b data-page-node-id="dJA32DFhujDZMO50wiKmZ4"><!--pnid:iTDZZR1PdD6H6lAagilfG1-->多队长场景</b> </p>
+  <div data-page-node-id="lTRs2BmF6LUb87uAXm3SCu" class="cover-stats">
+    <div data-page-node-id="lzxizp96rwuytB7HANoZFp" class="stat"><div data-page-node-id="77CJ6KI8SheLPYcst78rCt" class="num"><!--pnid:eQswKOlb9GXFMPGIRtkYc9-->4</div><div data-page-node-id="a0VS0WWwH8PAuYhfozHMxE" class="lbl"><!--pnid:3pfG8YeZAJBB9iClVR9C0k-->新用户判定条件</div></div>
+    <div data-page-node-id="iAlDt2LjAEnD1rVKJWYz3a" class="stat"><div data-page-node-id="N5dFwvS4mlaifwuHC6kSAl" class="num"><!--pnid:cPy4EC0QrzYxQHXcRfvubh-->3</div><div data-page-node-id="cdJAwbnO5JFH4yGxYI0K4d" class="lbl"><!--pnid:1uNLmGmOLWIf6C0HqTgeDu-->承接成功条件</div></div>
+    <div data-page-node-id="01NVvoGF5jWXkDH1mFrZ7g" class="stat"><div data-page-node-id="XxolJkMBXfm5aJGzVd5zxk" class="num"><!--pnid:ouJpx9mML61un2Rctr0TjQ-->24<small data-page-node-id="BDJnBykuClvALEJJvNUvSr"><!--pnid:JiPiyxzwRyc8h664Bg4QSA-->h</small></div><div data-page-node-id="taUlI8TF0lBuTZLZt1bTWk" class="lbl"><!--pnid:2tCeCHBb4hPV3tGyipBVty-->条件达成时限</div></div>
+    <div data-page-node-id="dmnjfxFk5wclXCmlp4NL6H" class="stat"><div data-page-node-id="5TtNm5ceRzxLyU56dC7Enn" class="num"><!--pnid:3uLio8vjlhGiBq9FDNSSC8-->5.2<small data-page-node-id="EMlGGoYQxNd7PYGzOtD1CI"><!--pnid:emIHo9LJg2Khe3d1qOyTGD-->元</small></div><div data-page-node-id="UvgF6fPWNGCDpRfx6c7zNt" class="lbl"><!--pnid:vnJi0gU0nMoLiSxyROgT1k-->单次承接奖励</div></div>
+  </div>
+</div>
+
+<div data-page-node-id="ivRNYW62m9VgkboPkCAcj0" class="wrap">
+
+  <div data-page-node-id="gM5DMmEXk21d1fs29T9yCd" class="nav">
+    <a data-page-node-id="V3d4mxh5b0TNY2cvsjpanh" href="#s1"><span data-page-node-id="bcDqsLw6Si7VIsyANg6Yu1" class="n"><!--pnid:jJky2tYXyLjYC5J209Prd2-->1</span><!--pnid:D5gnhH7IqOwnhJh5LyfSDz-->新用户定义</a>
+    <a data-page-node-id="8COG79jOxIKA5pZ423QYyr" href="#s2"><span data-page-node-id="8hHkGuiXScz5N5aR0gvmuA" class="n"><!--pnid:hUiK7c6uTRWeDHOf687tCs-->2</span><!--pnid:a3RiGw46yalxrU3bE85QpX-->承接成功条件</a>
+    <a data-page-node-id="ab9KmGntIGmKGRkKLZeNmN" href="#s3"><span data-page-node-id="9NbeAKbupkmzj6tvoKByMF" class="n"><!--pnid:xUAWYz3Xv09GfI2m3y5ApH-->3</span><!--pnid:jjzc3po4f7fikj8PGDrcy4-->奖励机制</a>
+    <a data-page-node-id="owEXwA4oA3uea7GXP8EDC0" href="#s4"><span data-page-node-id="NEhbpzYegDUu8wLHGayTMs" class="n"><!--pnid:eaeCzv7nxjHsXiTnUPQ7HO-->4</span><!--pnid:NK8oClIwKZjRe3jeTQ7J8T-->多队长场景</a>
+    <a data-page-node-id="Gv9Df1bmjSWUu8HoIlBcG8" href="#s5"><span data-page-node-id="TwelB73WTJ697vHvuwzYhs" class="n"><!--pnid:p9SOvET9TFpchFvcCOWhYz-->5</span><!--pnid:6wE6lOAKlMhIkrK0b1F77R-->IM 互动提醒</a>
+  </div>
+
+  <!--pnid:VLtWIgzVdTMOR0LktJBUjF--><!-- SECTION 1 -->
+  <section data-page-node-id="H8dH4r3GjtFSfLwWLe4WUY" class="sec" id="s1">
+    <div data-page-node-id="9tQZI1RMbwtAsq751OS9L3" class="sec-head">
+      <div data-page-node-id="pHreG07UCzywGC5UhHFqAY" class="sec-ico i-purple"><svg data-page-node-id="T1K0hbfvGJBsxuDbAO29NS" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><circle data-page-node-id="8FTr3Ijn6IzSdiASCojjAZ" cx="12" cy="8" r="4"></circle><path data-page-node-id="asR2MnI4BR7kiluVwKk1pb" d="M4 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2"></path></svg></div>
+      <div data-page-node-id="KbeSG6MyUU3GwClHGocGGc"><div data-page-node-id="CCvQgNYpMEjcz9bDD8N7cl" class="en"><!--pnid:bQaAhORNSjvIYMuRflM7wd-->Part 01</div><h2 data-page-node-id="Z236lUgxnsM7kjGU54Ag5Y"><!--pnid:5ekZilZyANZFMoDGOIfkJS-->新用户定义</h2></div>
+    </div>
+    <div data-page-node-id="44c5jQgzTe6PshKP3aAodA" class="def-grid">
+      <div data-page-node-id="PLXwRj21be6KPr0GWflzCW" class="def"><span data-page-node-id="yOuvzLIaqJlv6U6UAzjAjW" class="dn"><!--pnid:ADhPKrG2XXYt2z33TJXfRZ-->1.1</span><p data-page-node-id="YarxNXwmEbYy8BxHsEFdX2"><!--pnid:N3zN2GTppbQRvumE1Q09k8-->注册时间<b data-page-node-id="5eQBVU7SzFi71x3LKp1bV8"><!--pnid:IaBvqzBtv6uwcBBFN8uELy-->未超过 7 天</b><!--pnid:4iA94OtHpEEYMzxFYszlEF-->，且<b data-page-node-id="r39Peqj2pIf02JD0rFf6iI"><!--pnid:an2ntWKp79I38s0h7lLZwn-->伯爵及以下</b><!--pnid:WWqU7Ff20QKOGaH7fwugzg-->等级；</p></div>
+      <div data-page-node-id="JfqcMoqG8y67V6EbGyfBBZ" class="def"><span data-page-node-id="CYo2mI5Gnc8QDsiEWHdLUl" class="dn"><!--pnid:Ao9REgqfb8enA331X0o5hv-->1.2</span><p data-page-node-id="9aDQHAyOtyX460RVz4LeKl"><!--pnid:OIHHRSeiKe3EByDBrMaCsb-->新用户设备地址与平台所有用户 设备地址<b data-page-node-id="Jk5rR8yCk3uxnp0jSkJGRl"><!--pnid:EJe7lolBan85Th9lybroUj-->不可相同</b><!--pnid:rVmVaNrkaqBfi3g12h7oRn-->；</p></div>
+      <div data-page-node-id="bbCFyRgRq8IH6KYj09JYDU" class="def"><span data-page-node-id="7Bx7Dp8qGJYUSJ59t56fiR" class="dn"><!--pnid:hdHiA3uiolm9XtI3gZ5Kb8-->1.3</span><p data-page-node-id="sJ19UojEUWt8lXVRVSlAyb"><!--pnid:FURWuROhYaT6FGwp0zBIoM-->成功通过<b data-page-node-id="gBa6QJNQACbSAYWEgVg1Eh"><!--pnid:pH16pXphAOKoxGAChrZHAF-->注册检测</b><!--pnid:4OCt6GIAdCzBrBbkuGLxob-->。</p></div>
+      <div data-page-node-id="lpBRW1KQOCAqbgiNZm0Xtx" class="def no"><span data-page-node-id="rHhLBwlBwKU2d4VMYEXUYG" class="dn"><!--pnid:GsXUzKpOJxWXuX93CAjpnS-->1.4</span><p data-page-node-id="yXn7L3j5ac0ZRGGaBUP5LY"><!--pnid:7V5z67K4MiZkRVgegFMMRp-->新用户<b data-page-node-id="lwABFPTBZFAnGlhTCwbaZB"><!--pnid:KOqmIvxCPBi0oDGGxrx0qf-->用电脑</b><!--pnid:fr168ptBUYEEFdBXKLLTIL-->或<b data-page-node-id="ei2xdlhjjxh2dgciKqgtaW"><!--pnid:tCmvgL4A9xwzHOjIbRX28J-->检测不到设备地址</b><!--pnid:nz9OyTveYYE0IPPWEgHhbg-->的，<b data-page-node-id="edsBa1rr4beqO9H60NLcYV"><!--pnid:EcprZjQy5kJtSRsTs8C6II-->不算承接</b></p></div>
+    </div>
+    <div data-page-node-id="KcSAMF35BXESChfJdEXBPA" class="excl">
+      <svg data-page-node-id="ANEHXeIlddkAN5p24yM9ly" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24"><circle data-page-node-id="dvyyjgWyhTKUVEOTHKAB4H" cx="12" cy="12" r="9"></circle><path data-page-node-id="TSM4ZXSQj095PpXsuN18aj" d="M15 9l-6 6M9 9l6 6"></path></svg>
+      <div data-page-node-id="nCg3EpRyu54EpcqiNpmBJH"><!--pnid:4ofBeSRWE4mjDeGCiZeq1O-->以上 1.1~1.3 需<b data-page-node-id="MUhAiuYePBJbMLk2xKnRjs"><!--pnid:VTRtzjtMHBVoBxPyAJzaUE-->同时满足</b><!--pnid:Tzbtw2PLvgY9IrEE8TRNDy-->才属于新用户；命中 1.4 任一情形则<b data-page-node-id="QZiUah6SF3GTXJUGMWPnlM"><!--pnid:QbVBDjwoEUUvYDdgdYrPQz-->直接不计入承接</b><!--pnid:FDL62kNWociryz8Vw9lfmc-->。</div>
+    </div>
+  </section>
+
+  <!--pnid:xM8djpHoBZtWvEflTcF56E--><!-- SECTION 2 -->
+  <section data-page-node-id="1cASPXjwP6If4ouN3MIovg" class="sec" id="s2">
+    <div data-page-node-id="Nm4SQDMfQ4gJwiHaJKoysF" class="sec-head">
+      <div data-page-node-id="bOnfmZGiUF9NGCUBqhzIVh" class="sec-ico i-teal"><svg data-page-node-id="lh15Mo8oLu0dHteJRokeiA" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path data-page-node-id="2htGvoHqlgjsvWYYu0iUZ7" d="M20 6 9 17l-5-5"></path></svg></div>
+      <div data-page-node-id="lPFxGNIWEe6nGDY0AFoYHG"><div data-page-node-id="WUetRBCAAUNjyFRPqC3xYG" class="en"><!--pnid:PbW8prn4X3yEZiSLtC5OfR-->Part 02</div><h2 data-page-node-id="HITA3WKvMNTG7OwUAVFsvX"><!--pnid:qadiQ3k9OgP9KfrtNAIg4a-->承接成功条件</h2></div>
+    </div>
+    <div data-page-node-id="LeCJZQ8KAisJviPLkpK5Xv" class="cond-flow">
+      <div data-page-node-id="Dj7w13QZBZ6Fymu5gUn7wm" class="cond-card">
+        <div data-page-node-id="xKWvL4pGmrT8RvSEAN45OY" class="step"><!--pnid:7H1fd6TXZ92e5eemuCJ7oz-->1</div>
+        <h4 data-page-node-id="pGaqFf9lD0cbNHzxwlcbDH"><!--pnid:Fxeh5I6DSE0h9T22Rnzivm-->成功开运</h4>
+        <p data-page-node-id="ikCftNhgkMyF7YrzBjmZkL"><!--pnid:IaIgdCfVJV4Wofe9XAyv9m-->24 小时内成功开运；狼人杀、乐园杀以<b data-page-node-id="oJt6VmCCfVOzJyopP5Hn2k"><!--pnid:svYbbp03dsJMYPJn3cY3Er-->玩一局游戏</b><!--pnid:s1XLP6sLLvLjPThlrvuzM0-->为准。</p>
+        <span data-page-node-id="diCNj3ld4zrHICtqtJEEaU" class="and"><!--pnid:n22auIcksGKfJJM6ThIK2W-->AND</span>
+      </div>
+      <div data-page-node-id="SbdLutTfmN4CVl9HKU3rKs" class="cond-card">
+        <div data-page-node-id="F7jD6iR6u2fDLP5sb3oxny" class="step"><!--pnid:xw90hLPkzOEg2uYSlnbyXC-->2</div>
+        <h4 data-page-node-id="ipl1Tn8fSnB06jwg4VeM1O"><!--pnid:PZeKBq1uRAiO0bmMoPeLtN-->给队长送礼</h4>
+        <p data-page-node-id="aKSJuH1VozT5zgSGBMSCmp"><!--pnid:s54DDS6tTXMrxtGMLLcnyW-->24 小时内给此队长送礼物，累计金额需大于 10 元。</p>
+        <span data-page-node-id="PBM4rSkQu2QERgVjWw9SnD" class="hot"><!--pnid:cSTzBhqgwMAfi0CT8NRCXv-->&gt; 10 元</span>
+        <span data-page-node-id="zqYVJJOyzQ1zWrLaSzQ4JM" class="and"><!--pnid:iLJC4sv09Grf48PgSv1JFz-->AND</span>
+      </div>
+      <div data-page-node-id="r2Aofx4rtaUvtqYjJu4g6h" class="cond-card">
+        <div data-page-node-id="kagWYsCQ1NgfJ69IO00qES" class="step"><!--pnid:HiEyV53oEF6Ikk8tAnWqjE-->3</div>
+        <h4 data-page-node-id="YSGgrXWmIro4J9I9pgUXup"><!--pnid:zewagHhKHCULuWelDvHbZN-->用户充值</h4>
+        <p data-page-node-id="29GARuP5HVXdcNW8imIzlG"><!--pnid:9P2VFARhnQq4s5gY62h38N-->24 小时内该用户充值金额 &gt; 18 元。</p>
+        <span data-page-node-id="E47Jagw0s3V0HdXzWBBzsi" class="hot"><!--pnid:5dVCrNVy72bSunIG9N2KHK-->&gt; 18 元</span>
+      </div>
+    </div>
+    <div data-page-node-id="FNEBZirX2mDCXJaIBZQ01U" class="window">
+      <svg data-page-node-id="6GJk8fFv7xJobyO35Glh8T" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24"><circle data-page-node-id="QjDZu1gjDs3K6QMYgD9itB" cx="12" cy="12" r="9"></circle><polyline data-page-node-id="8y9xM94Mg0msvQlsGBPY6Y" points="12 7 12 12 15 14"></polyline></svg>
+      <div data-page-node-id="JtEa4XVxAUBPXOZbwhOLEC"><!--pnid:JyhJao1YAzJVuqiBlxZIsC-->三项条件须在<b data-page-node-id="hzUSBarb8qa16dVLaJ95TH"><!--pnid:sOwvDokWg49YSKtpLTPWdY-->同一 24 小时内全部达成</b><!--pnid:PxvdvLc5tVtBCU94NZWzJR-->，方判定为队长承接成功。</div>
+    </div>
+  </section>
+
+  <!--pnid:ZCcqaMti4tnQUilSPq3Uhz--><!-- SECTION 3 -->
+  <section data-page-node-id="jOafQ2iAT3SxKaloegNE7V" class="sec" id="s3">
+    <div data-page-node-id="82FYPmPibVQtHzBkICubGG" class="sec-head">
+      <div data-page-node-id="cAfHnxAONYWx5dybgK5QNo" class="sec-ico i-pink"><svg data-page-node-id="0935YS5RiI7qvtYF7GWqSs" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><polyline data-page-node-id="0D3h3cYOcjSmMTrSZETsCG" points="20 12 20 22 4 22 4 12"></polyline><rect data-page-node-id="IdsCsDHrx1XYRbPMF6ADEd" height="5" width="20" x="2" y="7"></rect><line data-page-node-id="dAstxv3l2jaqmXrqYLJvgf" x1="12" x2="12" y1="22" y2="7"></line><path data-page-node-id="Gse1wFH8zXxtEbAKU8aBFo" d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path><path data-page-node-id="xzfQYUj5srLKAbO1BbfnrV" d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg></div>
+      <div data-page-node-id="nxtAzAVkWrLEJmaffTXKDc"><div data-page-node-id="EKCeaEGA2qlsq160h07TXw" class="en"><!--pnid:46G05E1wV3oTd4VcjlIBPT-->Part 03</div><h2 data-page-node-id="e4dIiRFpY6wpbq1tM1aprP"><!--pnid:HFEaLIuiUX8SRY2Uj2Fn7m-->奖励机制</h2></div>
+    </div>
+    <div data-page-node-id="YkZJDRhNN25apbFrHu3LF3" class="reward-hero">
+      <div data-page-node-id="Jkg3KrFtJuuaV9rM8t1zBS" class="big-ic"><svg data-page-node-id="dx0xgngC7vZn3tHAfh3B4P" fill="none" stroke="#6d5efc" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><polyline data-page-node-id="r9DlAJxtiY9OsnGtNR7SbM" points="20 12 20 22 4 22 4 12"></polyline><rect data-page-node-id="Rhg2ls3aVg88WZrJnZhQbw" height="5" width="20" x="2" y="7"></rect><line data-page-node-id="I57AqWOD4VAI1mSy6Dgonm" x1="12" x2="12" y1="22" y2="7"></line><path data-page-node-id="A622EiS0siG9mr8cxIZiHf" d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path><path data-page-node-id="LSKBXCOjP6v30WGiJBLzek" d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg></div>
+      <div data-page-node-id="foRgcC49HdGcOk6PJEmdZ1" class="main"><!--pnid:lKwE4zixQX3oek2v22vmAT-->成功承接 1 个新用户，队长获得<div data-page-node-id="0yRNOQmzMeYRa5BCQJ3JSo" class="amount"><!--pnid:oSHQBh0ppkFAWbn5MVtEAs-->5.2 <small data-page-node-id="EptQP5ES1qaDDlyHzPmg7X"><!--pnid:r0qLwkhLjtIgrEgihrnCTT-->元紫晶礼物 ×1</small></div></div>
+      <div data-page-node-id="yCHpxwLXPSCVvapga6BnId" class="chips">
+        <div data-page-node-id="kgpdBanCOv7j3rXvM3yyDZ" class="chip"><!--pnid:gwaRq7pidBBdWF7guZ2Yrd-->系统判定频率 <b data-page-node-id="JpGij7aGuLpzrqd1rKVgho"><!--pnid:6vWEq8vYj67k5YHMEZ7eCP-->每 5 分钟</b></div>
+        <div data-page-node-id="Furp8YFKA8uNwTvx9sxy66" class="chip"><!--pnid:kGgqxknMq2Wm0myCWNxXrs-->日领取上限 <b data-page-node-id="YEr6CDEB0nFdIH0CJkK3sZ"><!--pnid:sPvRcldQg3FXhJQ3uKlmwP-->2 个</b></div>
+      </div>
+    </div>
+    <div data-page-node-id="Yes6HVLHbKr4BRwMBQjYqn" class="mini-flow">
+      <div data-page-node-id="O0ns6JgxEKC1aP3iWO0Nx8" class="mini"><span data-page-node-id="UD4j9VUSx6aOiGxhHczJwg" class="mi"><!--pnid:NWx3vlUyZjv9U5YpOe5TH6-->消息</span><div data-page-node-id="OCVBn5xMa1ohZuRi3IRAaj"><!--pnid:KM7MAY51A7nn8J8545UEfk-->给本人发送 <b data-page-node-id="eHNLxY2WayavShpD9HOIoa"><!--pnid:aT0Ce9oJmxdM3Dn49hZKIa-->系统消息</b><!--pnid:7luWUkDnBCijllfl9uqp5J-->：恭喜您迎新成功，奖励 XXX 礼物 1 个。快去和老板互动吧~</div></div>
+    </div>
+  </section>
+
+  <!--pnid:quuWcJtKffP07HugWAUEnC--><!-- SECTION 4 -->
+  <section data-page-node-id="J2G5OCVm6TazSNT5GuPF0O" class="sec" id="s4">
+    <div data-page-node-id="e9W3ttOFqQgFhiSGKhbrxT" class="sec-head">
+      <div data-page-node-id="nBeEpe7ZLGCEJGHGashRe0" class="sec-ico i-purple"><svg data-page-node-id="GmVPk6tjAG49sbjwmN3d18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><circle data-page-node-id="StDCkGXMNj0HQBEX3Piz1c" cx="9" cy="8" r="3"></circle><circle data-page-node-id="8WlhpnqzoKXmOd7K5l9N3D" cx="17" cy="8" r="3"></circle><path data-page-node-id="HGrbOQ4Ktbq89B3qC4tmdM" d="M3 20v-1a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v1"></path><path data-page-node-id="Misxd1hk04TfcyecLOHv3E" d="M15 15h2a4 4 0 0 1 4 4v1"></path></svg></div>
+      <div data-page-node-id="OMcxC28ffojBvZWWwbeOcA"><div data-page-node-id="9A3Wu4zk9d4fV6yOhdSjY4" class="en"><!--pnid:NcCRzClnk83diCF0tsj1TC-->Part 04</div><h2 data-page-node-id="utSKmOVY5qiuQQOclVnESv"><!--pnid:gggaPolmFBaLYEJ1k2kRXz-->唯一性 &amp; 多队长场景</h2></div>
+    </div>
+    <div data-page-node-id="tR6csGFs49TR94RsgqSCMH" class="duo-grid">
+      <div data-page-node-id="W80ucSP1D34jXRuhIZtdrh" class="duo single">
+        <h3 data-page-node-id="Oltcw26tBUTMCfDMlSBbay"><!--pnid:hSd8hQZVa4Nv4P67iZ2rVe-->一个新用户 · 仅成功承接一次</h3>
+        <ul data-page-node-id="ZqVVBcE0O9oaxrucuvZVO1" class="lst">
+          <li data-page-node-id="URpRQu5KsNaTkmBFd0SByM"><span data-page-node-id="bVPiXbDe7CjYPh6jhdPWSL" class="ix"><!--pnid:uoKnMCyIwt9TW90SH1xKsq-->5</span><div data-page-node-id="JjUS1cjssHoCTeYYOZketI"><!--pnid:Rg0tVtRImEH4XfqTeTkmG9-->一个新用户<b data-page-node-id="YNtA94JFH89NVEu7K0gvWd"><!--pnid:EeQi5N9KUGkX9XChCM2lla-->只能被成功承接 1 次</b><!--pnid:r3ZFuhXzh5XdkGmugXWyoK-->，不重复计算奖励。</div></li>
+        </ul>
+        <div data-page-node-id="lXVbBSGfo9WAKPcF3nbrig" class="outcome"><!--pnid:S1I8JhEGUG5KBlDsWdT3zR-->结果：同一新用户无论涉及多少队长，<b data-page-node-id="5iAfMGYaBaWIYSpnbvlkcA"><!--pnid:QzEIlPYBOZYIdSWrdhqO0c-->仅产生一次有效承接</b><!--pnid:MMLXSi0rl2Fg7nUzK2rgXg-->。</div>
+      </div>
+      <div data-page-node-id="jLBwlcAIu7PFoIBzfutmYd" class="duo multi">
+        <h3 data-page-node-id="VsOgbqg2MJw0FgsKLoH0zq"><!--pnid:ZOBxj5DNA6xhgOh0GyXCPC-->多队长同时达标</h3>
+        <ul data-page-node-id="ZnUeyCRf3zmhmpkOjIa2Pm" class="lst">
+          <li data-page-node-id="hyoBAUAKsk75ez21cwht7i"><span data-page-node-id="1yEIEXqhzLCOF97QvZPpls" class="ix"><!--pnid:X918RbV4vWOtjsLhIdop5g-->6.1</span><div data-page-node-id="L11DpBQOids0jfM6mUW1jw"><!--pnid:02pmMb5MaGUCOaMdDqzKra-->多队长都在车队和用户游戏、用户送全麦礼物时，<b data-page-node-id="jKbeMEUz0qAId9kDKf1gxs"><!--pnid:VGeHi22pdQih7Ol7TT4YaR-->单个队长收礼大于 10 元</b><!--pnid:6pGrHigNbeEw0UM5VgFyyj-->才算承接成功。</div></li>
+          <li data-page-node-id="PHubb62AdE71C2Sl4QEyhj"><span data-page-node-id="W11P5F51J70lpHu4E8R2dY" class="ix"><!--pnid:jZQuGdq4L7iFaZYJGYIULm-->6.2</span><div data-page-node-id="rjrMvSxze4wsCy9DhdR2yl"><!--pnid:UtmvHvqxSbqbjoJ1kS8dZi-->用户充值<span data-page-node-id="WkR2QHySzHS1qcQOQuBunY" class="mark"><!--pnid:YCfj7ZjLWqx35dhp9h1dmu-->大于 18 元</span><!--pnid:OBRuZwtfiNA6LtMp418x2P-->。</div></li>
+          <li data-page-node-id="nVvwqI3AymdNAh3Y6aHQuq"><span data-page-node-id="k9Gut74DTU0KuVZK9eK4lY" class="ix"><!--pnid:I5j2gjifV5Sjna9QaV3b99-->6.3</span><div data-page-node-id="mAz5UTjpPxQYzf8gVz4zLc"><!--pnid:bPV5KuC7rFx4NJKmBu04pP-->多个队长同时符合条件，<b data-page-node-id="9RBHRStB9eyBjWBbrTyAEn"><!--pnid:xfypwqdQky5lTwJcbNuMWk-->同时算作多个队长承接成功</b><!--pnid:CDcBTsKByroXE4Qoo1mwn5-->。</div></li>
+        </ul>
+        <div data-page-node-id="pDOYqqhFzCCWQ26FkEPUio" class="outcome" style="white-space:pre-wrap"><!--pnid:zSPA7uVaYd0bMqTlHIChiL-->结果：满足各自收礼门槛的多名队长，可<b data-page-node-id="bXST1wYrLSG0EA3JS3okuN"><!--pnid:5V9vQAdT3Y0Zb5CzSROl8c-->各自获得承接奖励</b><!--pnid:JSjtZH2zgfDnkUXbsMvVi6-->。
+注意：流水包奖励仅发放一份。</div>
+      </div>
+    </div>
+  </section>
+
+  <!--pnid:WUd3klilWAL5Hqa0w8us9D--><!-- SECTION 5 -->
+  <section data-page-node-id="iu0NYipHW8gRTHXi69pFil" class="sec" id="s5">
+    <div data-page-node-id="1Cx8EDniOzH8nAMFhzHRyh" class="sec-head">
+      <div data-page-node-id="VR4g6fnTFmX62RJ9QfaH6L" class="sec-ico i-orange"><svg data-page-node-id="gJYqpWCsJO1rPIQaMnl9pE" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path data-page-node-id="2RPrkxyAN6R00aRcJlEYAc" d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></div>
+      <div data-page-node-id="ir2JpLXLSEcEyFGpsVoUXD"><div data-page-node-id="id1FHswOBtHE8flzcQvJ4A" class="en"><!--pnid:owRCF5uhIA8gEh8LovQSEo-->Part 05</div><h2 data-page-node-id="3Kl2dtYIRSSOIfuir98pVH"><!--pnid:2kafW6CEGikj2RDvo7wEwO-->系统互动提醒</h2></div>
+    </div>
+    <div data-page-node-id="WnfNkjmslt3zJVDBvGmSvH" class="im-trigger">
+      <svg data-page-node-id="N8VDokVc8ZDA3qYldgftKx" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24"><path data-page-node-id="C3faB33twT2Jljj0foEGTY" d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+      <div data-page-node-id="mO0ASbtVFZWIUFUwbh5rP6"><!--pnid:EUbNvNWB1m4AMUCDaGzU92-->触发条件：当队长与新用户产生 <b data-page-node-id="c69C6boxKLeo9azcMVdrM1"><!--pnid:Ev2n0pAouDMbvUT6fMvlju-->私聊、游戏、送礼</b><!--pnid:IQLjuVMZFK8LGj632f4GyM--> 任意一项时，系统给队长发送 IM 消息提醒。</div>
+    </div>
+    <div data-page-node-id="PfAS5JccLiucSAElHqBqdm" class="chat">
+      <div data-page-node-id="q1HM1bI1Elq7kIEGUnbXmd" class="msg">
+        <div data-page-node-id="2Ybk8vjzxN4d0l7ZKyCtMN" class="avatar"><!--pnid:PoBQSwmYronGzEth4gDFOT-->IM</div>
+        <div data-page-node-id="gSpiNe6wIVVGepwL9sjGOh" class="bubble">
+          <div data-page-node-id="ADJGEFJe1qiXABNQknAnhX" class="who"><!--pnid:vHc9ZOUQMc0m9M1EcV3Hez-->场景 A · 单一新用户互动</div><!--pnid:Uo6B3pVotEkCc3E373N159-->
+          刚刚新用户 <b data-page-node-id="kycDsS0kTjixneuKX0KyJv"><!--pnid:hL4zoOIl5AzUlYP7mpqIHI-->XXX</b> <span data-page-node-id="EEF4UGnvhr2I3MhCC1cBNY" class="act"><!--pnid:2lnhwBn93SyE3VlBryv0cL-->和你私聊互动了</span> <span data-page-node-id="y3z8D6f6YrppzYIYsfxFm5" class="act"><!--pnid:jQVqQuUsjOMeNekMmqVuAZ-->和你玩了一局游戏</span> <span data-page-node-id="RJxglzLFXXINRPFAD5lBz1" class="act"><!--pnid:IGpCd8IuCkMFJDK32Ml5kR-->给你送礼物了</span><!--pnid:cMsZsNsUgIV1RK3WbhiVk4-->，继续和他互动（<span data-page-node-id="1wk6sPeqMKmS2G7XaA0C8X" class="goal"><!--pnid:WSrzijNY9csCGrFL3Jw9CL-->收到礼物 ≥10 元</span><!--pnid:OATAQW69gfAdDGuM32Bqhu-->，<span data-page-node-id="5Ft6Ph9FMJiCRKALWINQeL" class="goal"><!--pnid:UdiJxPIFE9PPpUK99sHx7Q-->玩一局游戏</span><!--pnid:mN4cAnTzC7IauX1XnVF50O-->）<span data-page-node-id="8iDJhcJ1KsKEyNerfE0D9p" class="tail"><!--pnid:QQZF1JH4zWZ5AWBwFlgmzH-->可获得承接奖励哦</span>
+        </div>
+      </div>
+      <div data-page-node-id="t78EIjBvY1UOEi6oujw4rQ" class="msg">
+        <div data-page-node-id="DzfEfBnYh1aoWHGRlblRfk" class="avatar"><!--pnid:9WFE4Te8XksenJ0pNyrFw5-->IM</div>
+        <div data-page-node-id="I1VrKj3eBUzURIiWCy7rIk" class="bubble">
+          <div data-page-node-id="f5QC9YGZlcmeYUzDRApTwQ" class="who"><!--pnid:U7fnqVlNm8aXSToPymsXtA-->场景 B · 多个新用户游戏</div><!--pnid:k3vjqQrc7lhRsZYs3ICziJ-->
+          刚刚新用户 <b data-page-node-id="xKlsc7WQnxVn9mqB3Fa2eK"><!--pnid:f1v1kmADQ185dOvKQEdxfx-->A，B，C</b> <span data-page-node-id="DFs0vgE17lhs5N1vtPyUKv" class="act"><!--pnid:4vinz7uB1naUNqStDlHRCt-->和你玩了一局游戏</span><!--pnid:dXwU3xlCl54tWFuwFM89z8-->，继续和他们互动（<span data-page-node-id="85yo9LYKJKT028yMYn6yEo" class="goal"><!--pnid:6iecHWvl0iukymTJxJQ9I4-->收到礼物 ≥10 元</span><!--pnid:JQ0rF2ZFpd5EoKs1CIVFwn-->，）<span data-page-node-id="HUIBEx9FW1xUPhNqrq1jE5" class="tail"><!--pnid:ImuHetoeMU3QhwYhCHrGYL-->可获得承接奖励哦</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  
+
+</div>
+
+
+</body></html>

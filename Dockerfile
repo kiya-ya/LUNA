@@ -5,7 +5,7 @@ FROM docker.m.daocloud.io/library/node:24-slim
 WORKDIR /app
 
 # 安装 Python 3 和依赖（用于文档解析和智能生题），全部走国内镜像
-RUN sed -i 's|deb.debian.org|mirrors.aliyun.com|g' /etc/apt/sources.list.d/debian.sources && \
+RUN sed -i 's|deb.debian.org|mirrors.tuna.tsinghua.edu.cn|g' /etc/apt/sources.list.d/debian.sources && \
     apt-get update && apt-get install -y python3 python3-pip && \
     ln -sf /usr/bin/python3 /usr/bin/python && \
     pip3 install python-docx openpyxl --break-system-packages -i https://pypi.tuna.tsinghua.edu.cn/simple && \

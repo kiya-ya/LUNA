@@ -1,45 +1,71 @@
-<template> <div class="min-h-screen flex items-center justify-center p-4 relative overflow-hidden bg-animated"> <!-- 动态背景光晕 --> <div class="absolute inset-0 overflow-hidden pointer-events-none"> <div class="absolute top-1/4 left-1/4 w-96 h-96 rounded-full opacity-20 animate-pulse-slow" style="background: radial-gradient(circle, rgba(255,255,255,0.4) 0%, transparent 70%);"></div> <div class="absolute bottom-1/4 right-1/4 w-80 h-80 rounded-full opacity-20 animate-pulse-slow" style="background: radial-gradient(circle, rgba(255,255,255,0.4) 0%, transparent 70%); animation-delay: 2s;"></div> <div class="absolute top-1/2 left-1/2 w-64 h-64 rounded-full opacity-15 animate-pulse-slow" style="background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%); animation-delay: 4s;"></div> </div> <div class="w-full max-w-[440px] relative z-10"> <!-- 上半部分：无框，直接落在夜幕紫上 --> <!-- 星星评分区域 --> <div class="text-center mb-8"> <!-- 满分皇冠 --> <div v-if="isPerfect" class="mb-3"> <svg class="crown-anim w-14 h-14 mx-auto mb-2" viewBox="0 0 24 24" fill="#F5B301" style="filter: drop-shadow(0 4px 12px rgba(245,179,1,.5))"><path d="M3 7.5 7 11l5-6 5 6 4-3.5V17a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17V7.5z"/><rect x="4.5" y="19" width="15" height="2" rx="1"/></svg> <div class="text-sm font-bold text-yellow-500 crown-anim" style="animation-delay: 0.2s;">满分达成！</div> </div> <!-- 星星 --> <div class="flex items-center justify-center gap-3 mb-4"> <div
-              v-for="n in 3" :key="n"
-              class="star-item"
-              :class="{
-                'star-filled': n <= starCount,
-                'star-empty': n > starCount,
-                'star-pop': starAnimReady
-              }"
-              :style="{ animationDelay: (n * 0.2) + 's' }"
-            > <svg class="w-10 h-10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.6.7-4.9 4.5 1.4 6.5L12 16.9 6 20l1.4-6.5L2.5 9l6.6-.7z"/></svg> </div> </div> <!-- 评级文字 --> <div class="star-text" :class="{ 'star-pop': starAnimReady }" style="animation-delay: 0.8s;"> <h1 class="text-2xl font-bold mb-1" :style="{ color: gradeColor }">
-              {{ gradeTitle }}
-            </h1> <p class="text-sm" style="color: rgba(255,247,234,.65);">{{ gradeSubtitle }}</p> </div> </div> <!-- 分数大字 --> <div class="text-center mb-8"> <div class="text-6xl font-bold mb-1" style="color: #E9D5FF; text-shadow: 0 2px 16px rgba(179,157,240,.5);">{{ examScore }}</div> <div class="text-sm mb-2" style="color: rgba(255,247,234,.55);">满分 {{ examMaxScore }} 分</div> </div> <!-- 统计信息 --> <div class="grid grid-cols-3 gap-3 mb-8"> <div class="rounded-2xl p-3 text-center" style="background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.12);"> <div class="text-xl font-bold" style="color: #4ADE80;">{{ correctCount }}</div> <div class="text-xs" style="color: rgba(255,247,234,.55);">正确</div> </div> <div class="rounded-2xl p-3 text-center" style="background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.12);"> <div class="text-xl font-bold" style="color: #FF8A80;">{{ totalQuestions - correctCount }}</div> <div class="text-xs" style="color: rgba(255,247,234,.55);">错误</div> </div> <div class="rounded-2xl p-3 text-center" style="background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.12);"> <div class="text-xl font-bold" style="color: #93C5FD;">{{ timeUsed }}</div> <div class="text-xs" style="color: rgba(255,247,234,.55);">用时</div> </div> </div> <!-- 下半部分：玻璃卡（从时间戳开始） --> <div class="glass-card rounded-[2rem] p-6 md:p-8 shadow-2xl"> <!-- 用时详情 --> <div class="rounded-2xl p-4 mb-6" style="background: rgba(245, 245, 245, 0.95); border: 1px solid rgba(0,0,0,0.05);"> <div class="flex items-center justify-between mb-2"> <span class="text-sm font-medium" style="color: #1a1a2e;"> 答题用时</span> <span class="text-sm font-bold" style="color: #8E6BC8;">{{ timeUsed }}</span> </div> <div class="w-full h-2 rounded-full overflow-hidden" style="background: rgba(142,107,200,0.15);"> <div class="h-full rounded-full transition-all duration-500" :style="{ width: timePercent + '%', background: 'linear-gradient(90deg, #8E6BC8, #7451A8)' }"></div> </div> <div class="flex justify-between mt-1"> <span class="text-xs" style="color: #444444;">开始: {{ startTimeStr }}</span> <span class="text-xs" style="color: #444444;">结束: {{ endTimeStr }}</span> </div> </div> <!-- 按钮区：及格 → 去申请资质；未及格 → 重考引导 --> <template v-if="passed"> <button
-          @click="goHome"
-          class="w-full h-12 rounded-xl font-bold text-white shadow-lg transition-all duration-200 hover:shadow-xl active:scale-[0.98]"
-          style="background: linear-gradient(135deg, #8E6BC8, #7451A8);"
-        > <span class="flex items-center justify-center gap-2"> <span>查看成绩与申请资质</span> </span> </button> </template> <template v-else> <div class="rounded-2xl p-4 mb-4 text-center" style="background: rgba(255,59,48,.10); border: 1px solid rgba(255,59,48,.25);"> <p class="font-extrabold text-base" style="color:#FF3B30">未及格（60 分合格）</p> <p class="text-xs mt-1" style="color:#666">{{ cooldownText || '冷却结束后可重新参加考试' }}</p> </div> <button
-          @click="goReview"
-          class="w-full h-12 rounded-xl font-bold text-white shadow-lg transition-all duration-200 hover:shadow-xl active:scale-[0.98]"
-          style="background: linear-gradient(135deg, #8E6BC8, #7451A8);"
-        >回到学习复习</button> <button
-          @click="goHome"
-          class="w-full h-11 mt-3 rounded-xl font-bold transition-all active:scale-[0.98]"
-          style="background: rgba(255,255,255,.55); color:#5b4a72; border: 1px solid rgba(142,107,200,.3);"
-        >查看成绩明细</button> </template> </div> <!-- 底部文字 --> <div class="mt-6 text-center"> <p class="text-xs text-white/60">点点开黑 · 姐姐团考核系统</p> <p class="text-xs text-white/40 mt-1">design by Lu deng</p> </div> </div> </div>
-</template> <script setup>
+<template>
+  <div class="mag-page result-page">
+    <header class="mag-topbar">
+      <div class="mag-shell mag-topbar-inner">
+        <div class="mag-brand"><img src="/logo.png" alt="点点开黑" class="mag-logo"><span>点点开黑</span></div>
+        <span class="result-top-label">考试成绩单</span>
+      </div>
+    </header>
+
+    <main class="mag-shell result-main">
+      <section class="result-cover" :class="{ passed }" aria-labelledby="result-title">
+        <p class="result-exam-name">{{ store.chapterTitle || store.examName || '资格考试' }}</p>
+        <div v-if="isPerfect" class="perfect-mark">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 7.5 7 11l5-6 5 6 4-3.5V17a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17V7.5z"/><rect x="4.5" y="19" width="15" height="2"/></svg>
+          满分达成
+        </div>
+        <div class="result-stars" role="img" aria-label="三星评价">
+          <svg v-for="n in 3" :key="n" viewBox="0 0 24 24" fill="currentColor" :class="{ filled: n <= starCount }" :style="{ animationDelay: (n * 0.1) + 's' }" aria-hidden="true"><path d="M12 2l2.9 6.3 6.6.7-4.9 4.5 1.4 6.5L12 16.9 6 20l1.4-6.5L2.5 9l6.6-.7z"/></svg>
+        </div>
+        <h1 id="result-title" class="mag-serif">{{ gradeTitle }}</h1>
+        <p class="result-subtitle">{{ gradeSubtitle }}</p>
+        <div class="result-score"><strong class="mag-serif">{{ examScore }}</strong><span>/ {{ examMaxScore }} 分</span></div>
+        <span class="result-status" :class="{ passed }">{{ passed ? '考试及格' : '尚未及格' }}</span>
+      </section>
+
+      <section class="result-stats" aria-label="答题统计">
+        <div><strong>{{ correctCount }}</strong><span>正确</span></div>
+        <div><strong>{{ totalQuestions - correctCount }}</strong><span>错误</span></div>
+        <div><strong>{{ timeUsed }}</strong><span>用时</span></div>
+      </section>
+
+      <section class="time-sheet" aria-labelledby="time-title">
+        <div class="time-heading"><h2 id="time-title" class="mag-serif">答题用时</h2><strong>{{ timeUsed }}</strong></div>
+        <div class="time-track"><span :style="{ width: timePercent + '%' }"></span></div>
+        <div class="time-range"><span>开始 {{ startTimeStr }}</span><span>结束 {{ endTimeStr }}</span></div>
+      </section>
+
+      <section class="result-actions">
+        <template v-if="passed">
+          <button type="button" class="mag-primary" @click="goHome">查看成绩与申请资质</button>
+        </template>
+        <template v-else>
+          <div class="retry-note">
+            <strong>60 分合格</strong>
+            <p>{{ cooldownText || '冷却结束后可重新参加考试' }}</p>
+          </div>
+          <button type="button" class="mag-primary" @click="goReview">回到学习复习</button>
+          <button type="button" class="mag-secondary" @click="goHome">查看成绩明细</button>
+        </template>
+      </section>
+    </main>
+
+    <footer class="result-footer"><p>点点开黑 · 新人成长月刊</p><small>design by Ludeng</small></footer>
+  </div>
+</template>
+
+<script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useExamStore } from '../stores/exam.js'
 
 const router = useRouter()
 const store = useExamStore()
-const showDetail = ref(false)
-const starAnimReady = ref(false)
-
-const passed = computed(() => examPercentage.value >= 60)
 const cooldownText = ref('')
 
-onMounted(async () => {
-  // 延迟触发动画，确保元素已渲染
-  setTimeout(() => { starAnimReady.value = true }, 100)
+const passed = computed(() => examPercentage.value >= 60)
 
-  // 从 localStorage 恢复考试结果（防止刷新后数据丢失）
+onMounted(async () => {
   const storedFull = localStorage.getItem('exam_result_full')
   if (storedFull && !store.examResult) {
     try {
@@ -48,8 +74,6 @@ onMounted(async () => {
       console.warn('恢复考试结果失败', e)
     }
   }
-
-  // 未及格：拉取该课包的重考冷却天数
   if (!passed.value && store.userPhone) {
     try {
       const res = await fetch(`/api/learn/home?uid=${encodeURIComponent(store.userPhone)}`)
@@ -65,10 +89,6 @@ onMounted(async () => {
   }
 })
 
-const isAdmin = computed(() => {
-  return location.search.includes('admin=1') || localStorage.getItem('exam_admin') === '1'
-})
-
 const examScore = computed(() => store.examResult?.total_score ?? store.calculateScore())
 const examMaxScore = computed(() => store.examResult?.max_score ?? 100)
 const examPercentage = computed(() => {
@@ -76,42 +96,27 @@ const examPercentage = computed(() => {
   return max > 0 ? Math.round((examScore.value / max) * 100) : 0
 })
 const totalQuestions = computed(() => store.questions.length)
-
-// 满分检测
 const isPerfect = computed(() => examPercentage.value === 100)
-
-// 星级评分逻辑
 const starCount = computed(() => {
   const p = examPercentage.value
   if (p >= 60) return 3
   if (p >= 40) return 2
   return 1
 })
-
 const gradeTitle = computed(() => {
   const p = examPercentage.value
-  if (p === 100) return '完美通关！'
-  if (p >= 60) return '考试完成！'
-  if (p >= 40) return '再接再厉！'
-  return '继续加油！'
+  if (p === 100) return '完美通关'
+  if (p >= 60) return '考试完成'
+  if (p >= 40) return '再接再厉'
+  return '继续加油'
 })
-
 const gradeSubtitle = computed(() => {
   const p = examPercentage.value
-  if (p === 100) return '你太棒了！全部答对！'
-  if (p >= 60) return '恭喜你完成了本次考核'
-  if (p >= 40) return '还有进步空间，继续加油'
-  return '不要气馁，下次一定更好'
+  if (p === 100) return '全部回答正确，已完成本次考核。'
+  if (p >= 60) return '你已完成本次考核，可以查看成绩并申请资质。'
+  if (p >= 40) return '还有进步空间，复习后可以再试一次。'
+  return '回到课程复习，下次继续完成考核。'
 })
-
-const gradeColor = computed(() => {
-  const p = examPercentage.value
-  if (p === 100) return '#F5B301'
-  if (p >= 60) return '#FFF7EA'
-  if (p >= 40) return '#C9A7EB'
-  return '#FF8A80'
-})
-
 const correctCount = computed(() => {
   return store.questions.filter((q, i) => {
     const ans = store.userAnswers[i]
@@ -121,12 +126,9 @@ const correctCount = computed(() => {
     return store.aiGrade(ans, q.keyPoints) >= 3
   }).length
 })
-
-// 实际用时计算
 const timeUsed = computed(() => {
   const start = store.examResult?.start_time || store.startTime || localStorage.getItem('exam_start_time')
   const end = store.examResult?.end_time || Date.now()
-
   let usedSeconds = 0
   if (start) {
     const startTime = new Date(start).getTime()
@@ -136,14 +138,12 @@ const timeUsed = computed(() => {
     const limit = store.examResult?.time_limit || 30
     usedSeconds = limit * 60 - store.timeLeft
   }
-
   if (usedSeconds < 60) return usedSeconds + '秒'
   const minutes = Math.floor(usedSeconds / 60)
   const seconds = usedSeconds % 60
   if (seconds === 0) return minutes + '分钟'
   return minutes + '分' + seconds + '秒'
 })
-
 const timePercent = computed(() => {
   const start = store.examResult?.start_time || store.startTime || localStorage.getItem('exam_start_time')
   if (!start) return 50
@@ -153,14 +153,12 @@ const timePercent = computed(() => {
   const limit = (store.examResult?.time_limit || 30) * 60
   return limit > 0 ? Math.min(100, Math.round((usedSeconds / limit) * 100)) : 50
 })
-
 const startTimeStr = computed(() => {
   const start = store.examResult?.start_time || store.startTime || localStorage.getItem('exam_start_time')
   if (!start) return '--:--'
   const d = new Date(start)
   return d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
 })
-
 const endTimeStr = computed(() => {
   const end = store.examResult?.end_time
   if (end) {
@@ -170,125 +168,6 @@ const endTimeStr = computed(() => {
   return new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
 })
 
-function formatAnswer(ans) {
-  if (typeof ans === 'object' && ans !== null) {
-    return Object.entries(ans).map(([k, v]) => `空${k}:${v}`).join(' ')
-  }
-  return String(ans)
-}
-
-function formatCorrectAnswer(ans) {
-  if (Array.isArray(ans)) {
-    return ans.join(' / ')
-  }
-  return String(ans)
-}
-
-const detail = computed(() => {
-  // 优先使用后端返回的 details（包含完整评分和AI阅卷结果）
-  if (store.examResult?.details && store.examResult.details.length > 0) {
-    return store.examResult.details.map((d, i) => {
-      // 简答题状态：根据得分比例显示不同状态
-      let statusText = ''
-      let statusClass = ''
-      if (d.type === 'essay') {
-        if (d.score === 0) {
-          statusText = '回答错误'
-          statusClass = 'text-danger'
-        } else if (d.score >= d.max_score) {
-          statusText = '回答正确'
-          statusClass = 'text-success'
-        } else {
-          statusText = '部分正确'
-          statusClass = 'text-warning'
-        }
-      } else {
-        // 单选/多选/填空：只有对或错
-        if (d.score >= d.max_score) {
-          statusText = '回答正确'
-          statusClass = 'text-success'
-        } else {
-          statusText = '回答错误'
-          statusClass = 'text-danger'
-        }
-      }
-
-      return {
-        title: d.title || d.content || `题目 ${d.q_id}`,
-        type: d.type,
-        userAnswer: d.user_answer,
-        correctAnswer: d.correct_answer,
-        score: d.score,
-        maxScore: d.max_score,
-        feedback: d.feedback,
-        keyPoints: d.key_points || '',
-        isCorrect: d.score >= d.max_score,
-        statusText,
-        statusClass,
-        aiGrade: d.ai_grade || null
-      }
-    })
-  }
-
-  // 备用：从 store.questions 和 store.userAnswers 构建
-  return store.questions.map((q, i) => {
-    const ans = store.userAnswers[i] || ''
-    let isCorrect = false
-    let score = 0
-    let correctAnswer = ''
-    let statusText = ''
-    let statusClass = ''
-    const maxScore = q.score || 5
-
-    if (q.type === 'single' || q.type === 'multiple') {
-      isCorrect = ans === q.answer
-      score = isCorrect ? maxScore : 0
-      correctAnswer = q.answer
-      statusText = isCorrect ? '回答正确' : '回答错误'
-      statusClass = isCorrect ? 'text-success' : 'text-danger'
-    } else if (q.type === 'fill') {
-      isCorrect = true
-      score = maxScore
-      correctAnswer = q.blanks?.map(b => b.answer).join(' / ') || ''
-      statusText = '回答正确'
-      statusClass = 'text-success'
-    } else {
-      // 简答题：根据得分比例显示状态
-      score = store.aiGrade(ans, q.keyPoints)
-      if (score >= maxScore) {
-        score = maxScore
-        isCorrect = true
-        statusText = '回答正确'
-        statusClass = 'text-success'
-      } else if (score >= maxScore * 0.4) {
-        isCorrect = false
-        statusText = '部分正确'
-        statusClass = 'text-warning'
-      } else {
-        isCorrect = false
-        statusText = '回答错误'
-        statusClass = 'text-danger'
-      }
-      correctAnswer = q.keyPoints
-    }
-
-    return {
-      title: q.title,
-      type: q.type,
-      userAnswer: ans,
-      correctAnswer,
-      score,
-      maxScore,
-      feedback: '',
-      keyPoints: q.keyPoints || '',
-      isCorrect,
-      statusText,
-      statusClass,
-      aiGrade: null
-    }
-  })
-})
-
 function goHome() {
   router.push('/mine')
 }
@@ -296,120 +175,58 @@ function goHome() {
 function goReview() {
   router.push('/learn')
 }
-</script> <style scoped>
-/* 夜幕紫背景（与登录页首尾呼应的仪式感） */
-.bg-animated {
-  background: linear-gradient(160deg, #2A2140 0%, #4A3663 45%, #6B4FA0 80%, #8E6BC8 100%);
-  background-size: 200% 200%;
-  animation: gradient-flow 14s ease-in-out infinite alternate;
-}
-@keyframes gradient-flow {
-  from { background-position: 0% 0%; }
-  to { background-position: 100% 100%; }
+</script>
+
+<style scoped>
+.result-page { min-height: 100vh; }
+.result-top-label { font-size: 12px; font-weight: 750; }
+.result-main { padding-top: 24px; padding-bottom: 36px; }
+.result-cover { padding: 26px 22px; border: 2px solid var(--mag-ink); background: #E8E1D5; text-align: center; }
+.result-cover.passed { background: var(--mag-lavender); }
+.result-exam-name { margin: 0 0 18px; font-size: 11px; font-weight: 800; }
+.perfect-mark { display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 10px; color: #755600; font-size: 12px; font-weight: 800; }
+.perfect-mark svg { width: 28px; height: 28px; }
+.result-stars { display: flex; justify-content: center; gap: 10px; margin-bottom: 16px; }
+.result-stars svg { width: 30px; height: 30px; color: #B9B5BD; animation: star-in .35s ease both; }
+.result-stars svg.filled { color: var(--mag-violet); }
+@keyframes star-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.result-cover h1 { margin: 0; font-size: 34px; font-weight: 900; letter-spacing: -.04em; }
+.result-subtitle { max-width: 320px; margin: 10px auto 0; font-size: 12px; line-height: 1.7; }
+.result-score { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin-top: 20px; }
+.result-score strong { font-size: 70px; line-height: 1; font-weight: 900; font-variant-numeric: tabular-nums; }
+.result-score > span { color: var(--mag-muted); font-size: 12px; }
+.result-status { display: inline-block; margin-top: 14px; padding: 5px 9px; border: 1px solid #8A365D; color: #8A365D; font-size: 11px; font-weight: 800; }
+.result-status.passed { border-color: #317454; color: #317454; }
+.result-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 18px; border-top: 2px solid var(--mag-ink); border-bottom: 2px solid var(--mag-ink); }
+.result-stats > div { padding: 16px 6px; text-align: center; }
+.result-stats > div + div { border-left: 1px solid var(--mag-line); }
+.result-stats strong,
+.result-stats span { display: block; }
+.result-stats strong { font-family: 'Songti SC', 'SimSun', serif; font-size: 24px; font-variant-numeric: tabular-nums; }
+.result-stats span { margin-top: 4px; color: var(--mag-muted); font-size: 11px; }
+.time-sheet { margin-top: 26px; }
+.time-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.time-heading h2 { margin: 0; font-size: 23px; }
+.time-heading strong { color: var(--mag-violet); font-size: 14px; }
+.time-track { height: 7px; margin-top: 12px; background: #DAD9D5; }
+.time-track > span { display: block; height: 100%; background: var(--mag-violet); }
+.time-range { display: flex; justify-content: space-between; gap: 12px; margin-top: 7px; color: var(--mag-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.result-actions { display: grid; gap: 10px; margin-top: 28px; }
+.result-actions > button { width: 100%; }
+.retry-note { margin-bottom: 4px; padding: 13px 15px; border: 1px solid #8A365D; color: #8A365D; }
+.retry-note strong { font-size: 13px; }
+.retry-note p { margin: 4px 0 0; font-size: 11px; line-height: 1.6; }
+.result-footer { padding: 0 20px 24px; color: var(--mag-muted); text-align: center; }
+.result-footer p { margin: 0; font-size: 11px; }
+.result-footer small { display: block; margin-top: 5px; font-size: 10px; }
+
+@media (max-width: 380px) {
+  .result-cover { padding: 22px 16px; }
+  .result-cover h1 { font-size: 31px; }
+  .result-score strong { font-size: 62px; }
 }
 
-/* 光晕动画 */
-@keyframes pulse-slow {
-  0%, 100% { opacity: 0.15; transform: scale(1); }
-  50% { opacity: 0.35; transform: scale(1.15); }
-}
-.animate-pulse-slow {
-  animation: pulse-slow 8s ease-in-out infinite;
-}
-
-/* 星星动画 */
-.star-item {
-  display: inline-block;
-  opacity: 0;
-  transform: scale(0) rotate(-30deg);
-  transition: transform 0.3s ease;
-}
-.star-item.star-pop {
-  animation: star-pop-in 0.6s ease forwards;
-}
-.star-filled {
-  color: #FFD54A;
-  filter: drop-shadow(0 0 8px rgba(255, 213, 74, 0.6));
-}
-.star-empty {
-  color: rgba(255, 255, 255, 0.25);
-  opacity: 1;
-}
-@keyframes star-pop-in {
-  0% {
-    opacity: 0;
-    transform: scale(0) rotate(-30deg) translateY(20px);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.3) rotate(10deg) translateY(-10px);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) rotate(0deg) translateY(0);
-  }
-}
-
-/* 文字动画 */
-.star-text {
-  opacity: 0;
-  transform: translateY(10px);
-}
-.star-text.star-pop {
-  animation: text-fade-in 0.5s ease forwards;
-}
-@keyframes text-fade-in {
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* 皇冠动画 */
-.crown-anim {
-  opacity: 0;
-  transform: scale(0) translateY(10px);
-}
-.crown-anim.star-pop {
-  animation: crown-bounce 0.7s ease forwards;
-}
-@keyframes crown-bounce {
-  0% { opacity: 0; transform: scale(0) translateY(20px); }
-  40% { opacity: 1; transform: scale(1.3) translateY(-10px); }
-  70% { transform: scale(0.9) translateY(5px); }
-  100% { opacity: 1; transform: scale(1) translateY(0); }
-}
-
-/* 玻璃拟态卡片 */
-.glass-card {
-  background: rgba(255, 255, 255, 0.70);
-  backdrop-filter: blur(40px) saturate(180%);
-  -webkit-backdrop-filter: blur(40px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  box-shadow:
-    0 8px 32px rgba(0, 0, 0, 0.15),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5);
-  position: relative;
-  overflow: hidden;
-}
-.glass-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.4) 0%,
-    rgba(255, 255, 255, 0.1) 40%,
-    rgba(255, 255, 255, 0) 100%
-  );
-  border-radius: inherit;
-  pointer-events: none;
-}
-
-/* 安全区域适配 */
-@supports (padding: max(0px)) {
-  .bg-animated {
-    padding-bottom: max(1rem, env(safe-area-inset-bottom));
-  }
+@media (prefers-reduced-motion: reduce) {
+  .result-stars svg { animation: none; }
 }
 </style>

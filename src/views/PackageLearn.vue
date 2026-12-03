@@ -1,200 +1,177 @@
 <template>
-  <div class="min-h-screen bg-soft relative">
-    <!-- 顶栏 -->
-    <header class="relative z-50">
-      <div class="max-w-3xl mx-auto px-4 py-3 flex items-center gap-2">
-        <img src="/logo.png" alt="点点开黑" class="w-9 h-9 object-contain rounded-xl shadow">
-        <div>
-          <h1 class="text-base font-bold text-accent leading-tight">新人培训中心</h1>
-          <p class="text-xs text-accent/60">{{ userName }} · UID: {{ uid }}</p>
+  <div class="manual-page min-h-screen relative">
+    <header class="manual-header">
+      <div class="max-w-3xl mx-auto px-5 pt-5 pb-6">
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="/logo.png" alt="点点开黑" class="manual-logo">
+            <div class="min-w-0">
+              <p class="manual-kicker">点点开黑 · 新人成长</p>
+              <h1 class="manual-title">学习手册</h1>
+            </div>
+          </div>
+          <div class="user-stamp">
+            <span>{{ userName }}</span>
+            <small>UID {{ uid }}</small>
+          </div>
         </div>
+        <p class="manual-intro">按顺序完成课程，解锁对应资质考试。</p>
       </div>
     </header>
 
-    <main class="max-w-3xl w-full mx-auto px-4 pt-1 pb-44 relative z-10">
-      <!-- 加载中 -->
-      <div v-if="loading" class="course-card p-10 text-center text-gray-400 font-bold">课程加载中…</div>
+    <main class="max-w-3xl w-full mx-auto px-4 sm:px-5 pt-5 pb-52 relative z-10">
+      <div v-if="loading" class="loading-state">正在整理课程目录…</div>
 
       <template v-else>
-        <!-- 顶部轮播（占位图，后续可换重点提示/注意事项） -->
-        <div class="banner-carousel mb-4" @touchstart.passive="onTouchStart" @touchend.passive="onTouchEnd">
-          <div class="banner-track" :style="{ transform: `translateX(-${bannerIdx * 100}%)` }">
-            <div v-for="(b, i) in banners" :key="i" class="banner-slide">
-              <img :src="b.img" :alt="b.alt" class="w-full h-full object-cover">
-              <div v-if="b.text" class="banner-text">{{ b.text }}</div>
-            </div>
-          </div>
-          <div class="banner-dots">
-            <i v-for="(b, i) in banners" :key="i" :class="{ on: bannerIdx === i }" @click="bannerIdx = i"></i>
-          </div>
-        </div>
-
-        <!-- 上部：双大卡选课包（背景图 + 深色渐变罩） -->
-        <div class="grid grid-cols-2 gap-3 sm:gap-4 mb-2">
-          <div
+        <section class="package-switch" aria-label="选择课程包">
+          <button
             v-for="p in packages" :key="p.id"
+            type="button"
+            class="package-book"
+            :class="[{ selected: pkg && pkg.id === p.id }, `package-${p.key}`]"
+            :aria-pressed="pkg && pkg.id === p.id"
             @click="selectPackage(p)"
-            class="pkg-card relative cursor-pointer transition-all duration-300 border-2 rounded-3xl overflow-hidden"
-            :class="[pkg && pkg.id === p.id ? 'border-secondary shadow-xl shadow-secondary/20' : 'border-white/10 hover:border-white/25',
-                     p.key === 'sister' ? 'pkg-bg-sister' : 'pkg-bg-trainer']"
           >
-            <img :src="p.key === 'sister' ? '/img/pkg-sister-cutout.png' : '/img/pkg-trainer-cutout.png'" :alt="p.name"
-              class="pkg-figure">
-            <div class="relative z-10 p-3.5 sm:p-4">
-              <h2 class="text-sm sm:text-base font-extrabold leading-tight drop-shadow"
-                :class="p.key === 'sister' ? 'text-[#5b2a06]' : 'text-white'">{{ p.name }}</h2>
-              <div class="mt-2 mb-2">
-                <div class="flex justify-between text-xs font-bold mb-1">
-                  <span :class="p.key === 'sister' ? 'text-[#5b2a06]/70' : 'text-white/70'">课程进度</span>
-                  <span :class="p.key === 'sister' ? 'text-[#5b2a06]' : 'text-white'">{{ p.completed_courses }}/{{ p.total_courses }}</span>
-                </div>
-                <div class="h-2 bg-black/15 rounded-full overflow-hidden pkg-progress-bar">
-                  <div class="h-full rounded-full transition-all duration-500"
-                    :class="p.all_completed ? 'bg-gradient-to-r from-success to-emerald-400' : 'bg-gradient-to-r from-secondary to-amber-300'"
-                    :style="{ width: p.total_courses ? (p.completed_courses / p.total_courses * 100) + '%' : '0%' }"></div>
-                </div>
-              </div>
-              <div>
-                <span v-if="p.chain_locked" class="text-xs font-bold px-2.5 py-1 rounded-full bg-black/40 text-white/70">需先通过姐妹团考试</span>
-                <span v-else-if="p.exam_status.status === 'passed'" class="text-xs font-bold px-2.5 py-1 rounded-full bg-success/80 text-white">已通过 {{ p.exam_status.percentage }}分</span>
-                <span v-else-if="p.exam_status.status === 'ready'" class="text-xs font-bold px-2.5 py-1 rounded-full bg-secondary text-[#2A2140] animate-pulse">考试已解锁</span>
-                <span v-else-if="p.exam_status.status === 'cooldown'" class="text-xs font-bold px-2.5 py-1 rounded-full bg-danger/80 text-white">冷却中</span>
-                <span v-else-if="p.exam_status.status === 'no_exam'" class="text-xs font-bold px-2.5 py-1 rounded-full bg-black/40 text-white/50">未配置考试</span>
-                <span v-else class="text-xs font-bold px-2.5 py-1 rounded-full bg-black/40 text-white/80">完成课程解锁考试</span>
-              </div>
+            <span class="book-spine" aria-hidden="true"></span>
+            <span class="book-copy">
+              <span class="book-name">{{ p.name }}</span>
+              <span class="book-meta">
+                {{ p.completed_courses }}/{{ p.total_courses }} 门已学完
+                <template v-if="p.chain_locked"> · 未解锁</template>
+              </span>
+            </span>
+            <img
+              :src="p.key === 'sister' ? '/img/pkg-sister-cutout.png' : '/img/pkg-trainer-cutout.png'"
+              :alt="`${p.name}插画`"
+              class="book-figure"
+            >
+          </button>
+        </section>
+
+        <section v-if="pkg" class="manual-summary" aria-label="当前课程进度">
+          <div class="summary-heading">
+            <div>
+              <p class="section-kicker">当前手册</p>
+              <h2>{{ pkg.name }}</h2>
             </div>
+            <p class="summary-count"><strong>{{ pkg.completed_courses }}</strong><span>/ {{ pkg.total_courses }} 门</span></p>
           </div>
+          <div class="progress-track" role="progressbar" aria-label="课程学习进度" aria-valuemin="0" :aria-valuemax="pkg.total_courses" :aria-valuenow="pkg.completed_courses">
+            <div class="progress-value" :class="{ complete: pkg.all_completed }" :style="{ width: pkg.total_courses ? (pkg.completed_courses / pkg.total_courses * 100) + '%' : '0%' }"></div>
+          </div>
+        </section>
+
+        <div v-if="pkg && pkg.chain_locked" class="locked-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <h2>{{ pkg.name }}尚未解锁</h2>
+          <p>先通过姐妹团考试，再继续这本手册。</p>
         </div>
 
-        <!-- 过渡装饰（吸顶） -->
-        <div class="deco-divider">
-          <span class="seg gold"></span>
-          <em>{{ pkg ? pkg.name + ' · 课程明细' : '课程明细' }}</em>
-          <span class="seg purple"></span>
-          <span class="seg pink"></span>
-        </div>
-
-        <!-- 下部：点单式课程明细 -->
-        <div v-if="pkg && pkg.chain_locked" class="course-card p-10 text-center">
-          <p class="font-extrabold text-gray-700 mb-2">{{ pkg.name }}未解锁</p>
-          <p class="text-sm text-gray-400">需先通过姐妹团考试</p>
-        </div>
-        <div v-else-if="pkg" class="flex gap-3 items-start">
-          <!-- 左侧大纲：吸顶 + 内部滚动 -->
-          <aside ref="asideRef" class="w-[92px] shrink-0 sticky sidebar-stick overflow-y-auto scrollbar-hide pb-2 -ml-4 bg-[#F6F3F0] border-r border-black/5 rounded-none">
-            <template v-for="group in courseGroups" :key="group.name">
-              <div class="px-1.5 pt-2 pb-1.5">
-              <span class="block text-center text-[11px] font-extrabold py-1 rounded-lg tracking-widest"
-                :class="group.name === '必修课' ? 'bg-secondary text-[#2A2140]' : 'bg-[#2A2140]/70 text-white'">{{ group.name }}</span>
+        <section v-else-if="pkg" class="course-directory" aria-labelledby="directory-title">
+          <div class="directory-heading">
+            <div>
+              <p class="section-kicker">按顺序学习，逐课完成</p>
+              <h2 id="directory-title">课程目录</h2>
             </div>
-              <button
-                v-for="c in group.list" :key="c.id"
-                @click="scrollToCourse(c.id)"
-                class="side-item"
-                :class="{ on: activeCourseId === c.id }"
-              >{{ c.title }}</button>
-            </template>
-            <div v-if="pkg.courses.length === 0" class="text-xs text-white/50 px-2 py-3">暂无课程</div>
-          </aside>
+            <span>共 {{ pkg.courses.length }} 门</span>
+          </div>
 
-          <!-- 右侧课程卡片 -->
-          <section ref="listRef" class="flex-1 min-w-0 pb-3 pr-0.5">
-            <div class="space-y-3">
-              <div v-if="pkg.courses.length === 0" class="course-card p-8 text-center text-gray-400 font-bold">
-                <HourglassIcon :size="44" color="#B39DF0" class="mx-auto mb-3" />
-                课程筹备中，敬请期待
-              </div>
-              <div
-                v-for="(course, idx) in orderedCourses" :key="course.id"
-                :ref="el => setCourseRef(course.id, el)"
-                class="course-card p-4 cursor-pointer transition-all hover:shadow-lg hover:-translate-y-0.5"
+          <div v-if="pkg.courses.length === 0" class="empty-state">
+            <HourglassIcon :size="36" color="#8B8794" aria-hidden="true" />
+            <p>课程正在筹备中</p>
+          </div>
+
+          <div v-for="group in courseGroups" :key="group.name" class="course-group">
+            <div class="group-heading">
+              <h3>{{ group.name }}</h3>
+              <span>{{ group.list.filter(c => c.completed).length }}/{{ group.list.length }} 已完成</span>
+            </div>
+            <div class="course-list">
+              <button
+                v-for="course in group.list" :key="course.id"
+                type="button"
+                class="course-row"
                 @click="openCourse(course)"
               >
-                <div class="flex gap-3 items-center">
-                  <img v-if="COURSE_ART[course.id]" :src="COURSE_ART[course.id]" :alt="course.title"
-                    class="w-16 h-16 rounded-2xl shrink-0 object-cover shadow-inner">
-                  <div v-else class="w-16 h-16 rounded-2xl shrink-0 flex items-center justify-center shadow-inner"
-                    :class="course.completed ? 'bg-success/15' : course.type === 'video' ? 'bg-rose-100' : 'bg-sky-100'">
-                    <CheckCircleIcon v-if="course.completed" :size="34" color="#16a34a" />
-                    <VideoIcon v-else-if="course.type === 'video'" :size="34" color="#f43f5e" />
-                    <BookOpenIcon v-else :size="34" color="#0284c7" />
-                  </div>
-                  <div class="flex-1 min-w-0">
-                    <p class="font-bold text-gray-800 text-sm"><span class="text-gray-400 text-xs mr-1">{{ idx + 1 }}.</span>{{ course.title }}</p>
-                    <p class="text-xs mt-1"><span class="font-extrabold" :class="course.category === 'optional' ? 'text-sky-600' : 'text-red-500'">{{ course.category === 'optional' ? '选修' : '必修' }}</span><span v-if="course.duration_minutes" class="text-gray-400"> · 约 {{ course.duration_minutes }} 分钟</span></p>
-                    <div v-if="!course.completed && course.progress_percent > 0" class="mt-2 h-1.5 bg-black/8 rounded-full overflow-hidden">
-                      <div class="h-full bg-gradient-to-r from-secondary to-amber-300 rounded-full" :style="{ width: course.progress_percent + '%' }"></div>
-                    </div>
-                  </div>
-                  <div class="shrink-0 w-9 h-9 rounded-full flex items-center justify-center transition-all"
-                    :class="course.completed ? 'bg-success/10 text-success' : 'bg-secondary/20 text-[#8a6d00]'">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M9 6l6 6-6 6"/></svg>
-                  </div>
-                </div>
-              </div>
+                <span class="course-index">{{ String(orderedCourses.findIndex(item => item.id === course.id) + 1).padStart(2, '0') }}</span>
+                <span class="course-cover" :class="{ optional: course.category === 'optional' }">
+                  <img v-if="(course.image_path || COURSE_ART[course.id])" :src="(course.image_path || COURSE_ART[course.id])" :alt="`${course.title}插画`">
+                  <span v-else class="cover-fallback">
+                    <CheckCircleIcon v-if="course.completed" :size="28" color="#317454" aria-hidden="true" />
+                    <VideoIcon v-else-if="course.type === 'video'" :size="28" color="#7257C8" aria-hidden="true" />
+                    <BookOpenIcon v-else :size="28" color="#7257C8" aria-hidden="true" />
+                  </span>
+                </span>
+                <span class="course-info">
+                  <span class="course-title">{{ course.title }}</span>
+                  <span class="course-meta">
+                    <span :class="course.category === 'optional' ? 'optional-label' : 'required-label'">{{ course.category === 'optional' ? '选修' : '必修' }}</span>
+                    <span v-if="course.duration_minutes">约 {{ course.duration_minutes }} 分钟</span>
+                    <span v-if="course.completed" class="completed-label">已学完</span>
+                  </span>
+                  <span v-if="!course.completed && course.progress_percent > 0" class="course-progress">
+                    <span :style="{ width: course.progress_percent + '%' }"></span>
+                  </span>
+                </span>
+                <span class="course-action" :class="{ completed: course.completed }">
+                  <CheckCircleIcon v-if="course.completed" :size="21" aria-hidden="true" />
+                  <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+                </span>
+              </button>
             </div>
-          </section>
-        </div>
+          </div>
+        </section>
       </template>
     </main>
 
-    <!-- 回到顶部 -->
-    <button v-if="pkg && !pkg.chain_locked" @click="scrollTop"
-      class="fixed right-4 z-40 w-10 h-10 rounded-full bg-white/85 backdrop-blur border border-white/70 shadow-lg text-accent font-bold text-lg hover:scale-105 transition-all"
-      style="bottom: calc(150px + env(safe-area-inset-bottom));" title="回到顶部">↑</button>
+    <button v-if="showBackTop && pkg && !pkg.chain_locked" type="button" class="back-top" @click="scrollTop" title="回到顶部" aria-label="回到顶部">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg>
+    </button>
 
-    <!-- 底部固定栏：成绩奖杯图标 + 学习进度 + 去考试 -->
-    <div v-if="pkg" class="fixed left-0 right-0 z-40 px-4" style="bottom: calc(64px + env(safe-area-inset-bottom));">
-      <div class="max-w-3xl mx-auto bottom-bar p-3 flex items-center gap-3">
-        <button @click="showRecords = true"
-          class="w-11 h-11 shrink-0 rounded-xl bg-secondary/15 text-secondary flex items-center justify-center hover:bg-secondary/25 transition-all"
-          title="我的成绩记录">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6">
+    <div v-if="pkg" class="exam-dock">
+      <div class="max-w-3xl mx-auto exam-dock-inner">
+        <button type="button" class="record-button" @click="showRecords = true" title="我的成绩记录" aria-label="我的成绩记录">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 5H4a2 2 0 0 0 2 4h1M17 5h3a2 2 0 0 1-2 4h-1"/>
           </svg>
         </button>
-        <div class="flex-1 min-w-0 flex items-center">
-          <div class="w-full h-2 bg-gray-200/70 rounded-full overflow-hidden">
-            <div class="h-full rounded-full transition-all duration-500"
-              :class="pkg.all_completed ? 'bg-gradient-to-r from-success to-emerald-400' : 'bg-gradient-to-r from-secondary to-amber-300'"
-              :style="{ width: pkg.total_courses ? (pkg.completed_courses / pkg.total_courses * 100) + '%' : '0%' }"></div>
+        <div class="dock-progress">
+          <div><span>学习进度</span><strong>{{ pkg.completed_courses }}/{{ pkg.total_courses }}</strong></div>
+          <div class="progress-track">
+            <div class="progress-value" :class="{ complete: pkg.all_completed }" :style="{ width: pkg.total_courses ? (pkg.completed_courses / pkg.total_courses * 100) + '%' : '0%' }"></div>
           </div>
         </div>
-        <button v-if="pkg.exam_status.status === 'passed'" disabled
-          class="h-11 px-4 rounded-xl font-bold text-sm bg-success/15 text-success shrink-0">已通过 {{ pkg.exam_status.percentage }}分</button>
-        <button v-else-if="pkg.exam_status.status === 'cooldown'" disabled
-          class="h-11 px-4 rounded-xl font-bold text-sm bg-danger/15 text-danger shrink-0">冷却中 {{ cooldownText }}</button>
-        <button v-else-if="pkg.exam_status.status === 'ready'" @click="startExam" :disabled="startingExam"
-          class="h-11 px-5 rounded-xl font-extrabold text-sm bg-gradient-to-r from-secondary to-amber-400 text-[#2A2140] shadow-lg shadow-secondary/30 shrink-0 hover:scale-[1.02] active:scale-[0.98] transition-all">
+        <button v-if="pkg.exam_status.status === 'passed'" disabled class="exam-button passed">已通过 {{ pkg.exam_status.percentage }}分</button>
+        <button v-else-if="pkg.exam_status.status === 'cooldown'" disabled class="exam-button cooldown">冷却中 {{ cooldownText }}</button>
+        <button v-else-if="pkg.exam_status.status === 'ready'" type="button" class="exam-button primary" @click="startExam" :disabled="startingExam">
           {{ startingExam ? '正在进入…' : '去考试' }}
         </button>
-        <button v-else disabled class="h-11 px-4 rounded-xl font-bold text-sm bg-white/10 text-white/40 shrink-0">
+        <button v-else disabled class="exam-button locked">
           {{ pkg.chain_locked ? '未解锁' : pkg.exam_status.status === 'no_exam' ? '考试未配置' : `还差 ${pkg.exam_status.remaining_courses} 门` }}
         </button>
       </div>
     </div>
 
-    <!-- 成绩记录弹窗 -->
-    <div v-if="showRecords" class="fixed inset-0 z-[70] flex items-center justify-center p-4" style="background:rgba(20,12,40,.55)" @click.self="showRecords = false">
-      <div class="bg-white rounded-3xl p-6 max-w-lg w-full max-h-[80vh] overflow-y-auto shadow-2xl">
+    <div v-if="showRecords" class="records-overlay" @click.self="showRecords = false">
+      <div class="records-modal" role="dialog" aria-modal="true" aria-labelledby="records-title">
         <div class="flex items-center justify-between mb-4">
-          <h3 class="text-lg font-bold text-gray-900">我的成绩记录</h3>
-          <button @click="showRecords = false" class="w-9 h-9 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors">×</button>
+          <h3 id="records-title" class="text-lg font-bold text-gray-900">我的成绩记录</h3>
+          <button type="button" class="modal-close" @click="showRecords = false" aria-label="关闭成绩记录">×</button>
         </div>
-        <div v-if="results.length === 0" class="text-center text-gray-400 py-8 font-bold">暂无考试记录</div>
-        <div v-else class="space-y-2.5">
-          <div v-for="r in results" :key="r.id" class="flex items-center justify-between p-3.5 rounded-2xl bg-gray-50 border border-gray-100">
+        <div v-if="results.length === 0" class="text-center text-gray-400 py-8">暂无考试记录</div>
+        <div v-else class="space-y-2">
+          <div v-for="r in results" :key="r.id" class="record-row">
             <div>
               <p class="font-bold text-gray-800 text-sm">{{ r.exam_name || '未知试卷' }}</p>
-              <p class="text-xs text-gray-400 mt-0.5">{{ formatTime(r.created_at) }}</p>
+              <p class="text-xs text-gray-400 mt-1">{{ formatTime(r.created_at) }}</p>
             </div>
-            <div class="flex items-center gap-2">
-              <span class="text-sm font-extrabold" :class="r.passed ? 'text-success' : 'text-danger'">{{ r.percentage }}分</span>
-              <span class="text-xs font-bold px-2 py-1 rounded-full" :class="r.passed ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'">{{ r.passed ? '及格' : '未及格' }}</span>
+            <div class="text-right">
+              <p class="record-score" :class="r.passed ? 'text-success' : 'text-danger'">{{ r.percentage }}分</p>
+              <p class="text-xs mt-0.5" :class="r.passed ? 'text-success' : 'text-danger'">{{ r.passed ? '及格' : '未及格' }}</p>
             </div>
           </div>
         </div>
-        <button @click="router.push('/mine')" class="mt-4 w-full h-11 bg-primary/10 text-primary font-bold rounded-2xl hover:bg-primary/20 transition-all">查看答题明细</button>
+        <button type="button" class="record-detail" @click="router.push('/mine')">查看答题明细</button>
       </div>
     </div>
 
@@ -214,7 +191,6 @@ const router = useRouter()
 const store = useExamStore()
 const showToast = inject('showToast')
 
-// 课程定制插画（AI 生成的小图，有图的课程优先展示）
 const COURSE_ART = {
   10: '/img/courses/course-10.jpg',
   11: '/img/courses/course-11.jpg',
@@ -239,30 +215,10 @@ const results = ref([])
 const pkg = ref(null)
 const showRecords = ref(false)
 const startingExam = ref(false)
-const activeCourseId = ref(null)
+const showBackTop = ref(false)
 const now = ref(Date.now())
-const listRef = ref(null)
-const asideRef = ref(null)
 let clockTimer = null
 let loadedAt = Date.now()
-const courseRefs = {}
-
-// 顶部轮播（图像占位，后续可换重点提示/注意事项）
-const banners = ref([
-  { img: '/img/banner-learn.jpg', alt: '新人培训中心', text: '' },
-  { img: '/img/pkg-sister.jpg', alt: '姐妹团', text: '' },
-  { img: '/img/pkg-trainer.jpg', alt: '培训师', text: '' },
-])
-const bannerIdx = ref(0)
-let bannerTimer = null
-let touchStartX = 0
-function onTouchStart(e) { touchStartX = e.touches[0].clientX }
-function onTouchEnd(e) {
-  const dx = e.changedTouches[0].clientX - touchStartX
-  if (Math.abs(dx) < 40) return
-  if (dx < 0) bannerIdx.value = (bannerIdx.value + 1) % banners.length
-  else bannerIdx.value = (bannerIdx.value - 1 + banners.length) % banners.length
-}
 
 const courseGroups = computed(() => {
   if (!pkg.value) return []
@@ -274,7 +230,6 @@ const courseGroups = computed(() => {
   return groups
 })
 
-// 右侧课程列表：必修在前、选修在后（与侧边栏分组顺序一致）
 const orderedCourses = computed(() => courseGroups.value.flatMap(g => g.list))
 
 const cooldownText = computed(() => {
@@ -288,14 +243,8 @@ const cooldownText = computed(() => {
   return `${m}分`
 })
 
-function setCourseRef(id, el) {
-  if (el) courseRefs[id] = el
-}
-
-function scrollToCourse(id) {
-  activeCourseId.value = id
-  const el = courseRefs[id]
-  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+function onPageScroll() {
+  showBackTop.value = window.scrollY > 360
 }
 
 function scrollTop() {
@@ -305,7 +254,7 @@ function scrollTop() {
 function selectPackage(p) {
   if (pkg.value && pkg.value.id === p.id) return
   pkg.value = p
-  if (route.path !== '/learn') router.replace(`/learn/package/${p.key}`)
+  router.replace(`/learn/manual/package/${p.key}`)
 }
 
 function openCourse(course) {
@@ -361,7 +310,6 @@ async function load() {
 onMounted(() => {
   let name = store.userName
   let id = store.userPhone
-  // 支持 URL 带 uid 移交身份（来自培训师系统跳转）
   if (route.query.uid) {
     id = String(route.query.uid)
     if (route.query.nickname) name = String(route.query.nickname)
@@ -387,119 +335,386 @@ onMounted(() => {
   uid.value = id
   load()
   clockTimer = setInterval(() => { now.value = Date.now() }, 1000)
-  bannerTimer = setInterval(() => { bannerIdx.value = (bannerIdx.value + 1) % banners.value.length }, 4000)
+  window.addEventListener('scroll', onPageScroll, { passive: true })
 })
 
 onUnmounted(() => {
   if (clockTimer) clearInterval(clockTimer)
-  if (bannerTimer) clearInterval(bannerTimer)
+  window.removeEventListener('scroll', onPageScroll)
 })
 </script>
 
 <style scoped>
-/* 浅色背景（内页弱化） */
-.bg-soft {
-  background: linear-gradient(160deg, #EFE9F8 0%, #FAF6FD 50%, #FDF8EE 100%);
-}
-/* 底部栏浅色玻璃 */
-.bottom-bar {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
-  border-radius: 1.5rem;
+.manual-page {
+  --night: #27233A;
+  --paper: #F5F6F8;
+  --ink: #22212B;
+  --muted: #65616F;
+  --brand: #7257C8;
+  --line: #E5E3EA;
+  background: var(--paper);
+  color: var(--ink);
 }
 
-/* 深色玻璃卡 */
-.glass-dark {
-  background: rgba(255, 255, 255, 0.07);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 8px 32px rgba(20, 12, 40, 0.25);
-  border-radius: 1.5rem;
+.manual-header {
+  background: var(--night);
+  color: #fff;
+  border-bottom: 3px solid var(--brand);
 }
 
-/* 课程明细卡：浅色实卡（深色背景上的高对比） */
-.course-card {
-  background: #FFF9EE;
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  border-radius: 1.25rem;
-  box-shadow: 0 6px 20px rgba(20, 12, 40, 0.28);
+.manual-logo {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: rgba(255,255,255,.08);
 }
 
-/* 课包卡：上文下人物抠图（KFC 式） */
-.pkg-card { min-height: 150px; }
-.pkg-bg-sister { background: linear-gradient(160deg, #fbc2eb 0%, #f8a5c8 55%, #f48a8a 100%); }
-.pkg-bg-trainer { background: linear-gradient(160deg, #a18cd1 0%, #8E6BC8 55%, #7451A8 100%); }
-.pkg-figure {
-  position: absolute; right: -6px; bottom: 0; z-index: 1;
-  height: 88%; width: auto; pointer-events: none;
-  filter: drop-shadow(0 6px 12px rgba(20, 12, 40, .3));
-}
-.pkg-progress-bar { width: 58%; }
-
-/* 顶部轮播 */
-.banner-carousel {
-  position: relative; border-radius: 1.5rem; overflow: hidden;
-  aspect-ratio: 21/9; box-shadow: 0 10px 30px rgba(20, 12, 40, .35);
-}
-.banner-track {
-  display: flex; height: 100%;
-  transition: transform .5s ease;
-}
-.banner-slide { position: relative; width: 100%; flex-shrink: 0; height: 100%; }
-.banner-slide img { display: block; }
-.banner-text {
-  position: absolute; left: 14px; bottom: 12px; z-index: 2;
-  color: #fff; font-weight: 800; font-size: 15px; text-shadow: 0 2px 8px rgba(0,0,0,.5);
-}
-.banner-dots {
-  position: absolute; right: 12px; bottom: 10px; z-index: 2;
-  display: flex; gap: 5px;
-}
-.banner-dots i {
-  width: 6px; height: 6px; border-radius: 999px;
-  background: rgba(255, 255, 255, .45); cursor: pointer; transition: all .2s;
-}
-.banner-dots i.on { width: 16px; background: #F5B301; }
-
-/* 过渡装饰（吸顶，深色版） */
-.deco-divider {
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  padding: 8px 0 10px;
-  position: sticky; top: 0; z-index: 30;
-  background: linear-gradient(160deg, #EFE9F8 0%, #F8F2FC 60%, #FBF5EA 100%);
-}
-.deco-divider em {
-  font-style: normal; font-size: 11px; font-weight: 700;
-  color: rgba(91, 42, 6, .55); letter-spacing: 2px;
-}
-.deco-divider .seg { display: block; border-radius: 999px; }
-.deco-divider .seg.gold { width: 56px; height: 4px; background: linear-gradient(90deg, #ffc53d, #f5b301); }
-.deco-divider .seg.purple { width: 28px; height: 3px; background: #B39DF0; opacity: .8; }
-.deco-divider .seg.pink { width: 14px; height: 3px; background: #f48a8a; opacity: .9; }
-
-/* 侧边栏通栏行（贴合页面左缘，KFC 式） */
-.side-item {
-  display: block; width: 100%; text-align: center;
-  padding: 14px 4px; font-size: 12px; font-weight: 700; line-height: 1.4;
-  color: rgba(42, 33, 64, .65); background: transparent; border: none; cursor: pointer;
-  border-bottom: 1px solid rgba(0, 0, 0, .04);
-  border-left: 3px solid transparent;
-  transition: all .15s ease;
-}
-.side-item.on {
-  background: #fff; color: #2A2140;
-  border-left-color: #F5B301;
+.manual-kicker,
+.section-kicker {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: .14em;
 }
 
-/* 左侧大纲吸顶（过渡栏下方） */
-.sidebar-stick { top: 46px; max-height: calc(100vh - 200px); }
-/* 课程卡定位时避开吸顶栏 */
-section .course-card { scroll-margin-top: 56px; }
+.manual-kicker { color: rgba(255,255,255,.55); }
 
-.scrollbar-hide::-webkit-scrollbar { display: none; }
-.scrollbar-hide { scrollbar-width: none; }
+.manual-title {
+  margin: 3px 0 0;
+  font-size: 25px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+
+.manual-intro {
+  margin: 20px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255,255,255,.12);
+  color: rgba(255,255,255,.68);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.user-stamp {
+  flex-shrink: 0;
+  text-align: right;
+  font-size: 12px;
+  color: rgba(255,255,255,.84);
+  padding-top: 3px;
+}
+
+.user-stamp small {
+  display: block;
+  margin-top: 5px;
+  color: rgba(255,255,255,.68);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.package-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.package-book {
+  position: relative;
+  min-height: 82px;
+  overflow: hidden;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  padding: 16px 52px 14px 16px;
+  transition: border-color .18s ease, background .18s ease;
+}
+
+.package-book.selected {
+  border-color: #A99BCF;
+  background: #F0EDF7;
+}
+
+.book-spine {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--brand);
+}
+
+.package-sister .book-spine { background: #B38A43; }
+
+.book-copy { position: relative; z-index: 2; display: block; }
+.book-name { display: block; font-size: 14px; font-weight: 800; line-height: 1.4; }
+.book-meta { display: block; margin-top: 8px; color: var(--muted); font-size: 11px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+
+.book-figure {
+  position: absolute;
+  z-index: 1;
+  right: -3px;
+  bottom: 0;
+  height: 74px;
+  max-width: 58px;
+  object-fit: contain;
+  object-position: right bottom;
+  pointer-events: none;
+}
+
+.manual-summary {
+  margin: 24px 1px 20px;
+}
+
+.summary-heading,
+.directory-heading,
+.group-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.section-kicker { color: var(--muted); }
+.summary-heading h2,
+.directory-heading h2 {
+  margin: 4px 0 0;
+  font-size: 18px;
+  line-height: 1.4;
+  font-weight: 800;
+}
+
+.summary-count {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.summary-count strong { color: var(--ink); font-size: 28px; line-height: 1; }
+.summary-count span { font-size: 12px; }
+
+.progress-track {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #E4E2E8;
+}
+.manual-summary > .progress-track { margin-top: 14px; }
+.progress-value { height: 100%; border-radius: inherit; background: var(--brand); transition: width .35s ease; }
+.progress-value.complete { background: #317454; }
+
+.course-directory {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.directory-heading { padding: 17px 16px 15px; }
+.directory-heading > span,
+.group-heading > span { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+
+.group-heading {
+  padding: 9px 16px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: #FAFAFC;
+}
+.group-heading h3 { margin: 0; font-size: 12px; font-weight: 750; }
+
+.course-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 14px 12px;
+  border: 0;
+  border-bottom: 1px solid #EEECF1;
+  background: #fff;
+  color: var(--ink);
+  text-align: left;
+  transition: background .16s ease;
+}
+.course-row:last-child { border-bottom: 0; }
+.course-row:hover { background: #FAF9FC; }
+
+.course-index {
+  width: 22px;
+  flex-shrink: 0;
+  color: #716D79;
+  font-size: 11px;
+  font-weight: 650;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.course-cover {
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 1px solid #A96B6B;
+  border-radius: 8px;
+  background: #EFEDF3;
+}
+.course-cover.optional { border-color: #6D8CA6; }
+.course-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cover-fallback { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+
+.course-info { display: block; flex: 1; min-width: 0; }
+.course-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.course-meta { display: flex; flex-wrap: wrap; gap: 4px 9px; margin-top: 5px; color: var(--muted); font-size: 11px; }
+.required-label { color: #A34F55; font-weight: 700; }
+.optional-label { color: #527892; font-weight: 700; }
+.completed-label { color: #317454; }
+.course-progress { display: block; width: 82px; height: 3px; margin-top: 7px; overflow: hidden; border-radius: 2px; background: #E7E4EC; }
+.course-progress > span { display: block; height: 100%; background: var(--brand); }
+
+.course-action { width: 22px; flex-shrink: 0; color: #767181; }
+.course-action svg { display: block; width: 21px; height: 21px; }
+.course-action.completed { color: #317454; }
+
+.loading-state,
+.empty-state,
+.locked-state {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--muted);
+  text-align: center;
+}
+.loading-state { padding: 48px 20px; font-size: 13px; }
+.empty-state { padding: 36px 20px; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+.empty-state p { margin: 10px 0 0; font-size: 12px; }
+.locked-state { padding: 42px 20px; }
+.locked-state > svg { width: 34px; height: 34px; color: var(--brand); }
+.locked-state h2 { margin: 14px 0 6px; color: var(--ink); font-size: 16px; }
+.locked-state p { margin: 0; font-size: 12px; }
+
+.exam-dock {
+  position: fixed;
+  z-index: 60;
+  left: 0;
+  right: 0;
+  bottom: calc(64px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: #fff;
+}
+.exam-dock-inner { display: flex; align-items: center; gap: 12px; padding: 11px 16px; }
+.record-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--night);
+}
+.record-button svg { width: 21px; height: 21px; }
+.dock-progress { flex: 1; min-width: 54px; }
+.dock-progress > div:first-child { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 7px; color: var(--muted); font-size: 11px; }
+.dock-progress strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.exam-button {
+  min-height: 40px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 10px;
+  padding: 0 16px;
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.exam-button.primary { background: var(--brand); color: #fff; }
+.exam-button.passed { background: #E8F1EC; color: #317454; }
+.exam-button.cooldown { background: #F8ECEC; color: #A34F55; }
+.exam-button.locked { background: #EFEDF2; color: #888490; }
+
+.back-top {
+  position: fixed;
+  z-index: 50;
+  right: 16px;
+  bottom: calc(151px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--night);
+}
+.back-top svg { width: 20px; height: 20px; }
+
+.records-overlay {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(27,24,38,.58);
+}
+.records-modal {
+  width: 100%;
+  max-width: 480px;
+  max-height: 80vh;
+  overflow-y: auto;
+  border-radius: 16px;
+  background: #fff;
+  padding: 22px;
+  box-shadow: 0 20px 60px rgba(20,17,30,.24);
+}
+.modal-close { width: 34px; height: 34px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 24px; }
+.modal-close:hover { background: var(--paper); }
+.record-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+.record-score { margin: 0; font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.record-detail { width: 100%; height: 42px; margin-top: 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--night); font-size: 13px; font-weight: 700; }
+
+:deep(.bottom-nav) {
+  background: #fff;
+  border-top: 1px solid var(--line);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+:deep(.bnav-item) { color: #6E6A75; border-radius: 8px; }
+:deep(.bnav-item.active) { color: var(--brand); background: transparent; }
+
+button:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+@media (max-width: 380px) {
+  .manual-title { font-size: 23px; }
+  .package-book { padding-left: 13px; padding-right: 42px; }
+  .book-figure { max-width: 48px; opacity: .85; }
+  .course-row { gap: 8px; padding-left: 9px; padding-right: 9px; }
+  .course-index { width: 18px; }
+  .course-cover { width: 52px; height: 52px; }
+  .exam-dock-inner { gap: 9px; padding-left: 12px; padding-right: 12px; }
+  .exam-button { padding-left: 12px; padding-right: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .package-book,
+  .course-row,
+  .progress-value { transition: none; }
+}
 </style>

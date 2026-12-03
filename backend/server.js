@@ -5,6 +5,7 @@ const url = require('url');
 const { exec, execFile } = require('child_process');
 const db = require('./db.js');
 const aiService = require('./ai_service.js');
+const { generateCourseImage } = require('./image_service.js');
 
 const PORT = process.env.PORT || 5000;
 
@@ -257,6 +258,11 @@ const PASS_SCORE = 60; // 及格线
 // 课包考试闸门：返回 { gated, allowed, code, error, ... }
 // gated=false 表示该试卷未关联课包，走原有流程
 function checkPackageGate(uid, examConfigId) {
+  const chapter = db.getChapterByExamConfig(examConfigId);
+  if (chapter) {
+    const chapterPkg = db.getCoursePackageById(chapter.package_id);
+    if (chapterPkg && chapterPkg.chapter_mode) return checkChapterGate(uid, chapter, chapterPkg);
+  }
   const pkg = db.getCoursePackageByExamConfig(examConfigId);
   if (!pkg || pkg.enabled === false) return { gated: false };
 
@@ -274,15 +280,9 @@ function checkPackageGate(uid, examConfigId) {
     };
   }
 
-  // 晋级链：培训师课包需先通过姐妹团考试
-  if (pkg.key === 'trainer') {
-    const sister = db.loadCoursePackages().find(p => p.key === 'sister');
-    if (sister && sister.exam_config_id) {
-      const sisterResult = db.getLatestResult(uid, sister.exam_config_id);
-      if (!sisterResult || sisterResult.percentage < PASS_SCORE) {
-        return { gated: true, allowed: false, code: 'CHAIN_LOCKED', error: '需先通过姐妹团考试，才能参加培训师考试' };
-      }
-    }
+  // 晋级链：培训师课包需先通过姐妹团考试或由管理员核验平台资质
+  if (isPackageChainLocked(pkg, uid)) {
+    return { gated: true, allowed: false, code: 'CHAIN_LOCKED', error: '需先通过姐妹团考试，才能参加培训师考试' };
   }
 
   // 挂科冷却期
@@ -315,6 +315,42 @@ function checkPackageGate(uid, examConfigId) {
   return { gated: true, allowed: true };
 }
 
+function checkChapterGate(uid, chapter, pkg) {
+  if (!pkg.enabled || !chapter.enabled) return { gated: true, allowed: false, code: 'CHAPTER_DISABLED', error: '该章节暂未开放' };
+  if (isTestUid(uid)) return { gated: true, allowed: true, chapter_id: chapter.id };
+  if (isPackageChainLocked(pkg, uid)) {
+    return { gated: true, allowed: false, code: 'CHAIN_LOCKED', error: '需先通过姐妹团考试，才能参加培训师考试' };
+  }
+  const latest = uid ? db.getLatestChapterResult(uid, chapter.id) : null;
+  if (latest && latest.percentage >= PASS_SCORE) {
+    return { gated: true, allowed: false, code: 'ALREADY_PASSED', percentage: latest.percentage, error: `你已通过「${chapter.title}」（${latest.percentage}分），无需重复参加` };
+  }
+  if (latest && latest.percentage < PASS_SCORE) {
+    const cooldownMs = (pkg.cooldown_days || 0) * 86400000;
+    const elapsed = Date.now() - new Date(latest.created_at).getTime();
+    if (cooldownMs > 0 && elapsed < cooldownMs) {
+      const remaining = Math.ceil((cooldownMs - elapsed) / 1000);
+      return { gated: true, allowed: false, code: 'COOLDOWN', remaining_seconds: remaining, percentage: latest.percentage, error: `本章上次考试未及格，请 ${formatDuration(remaining)} 后再试` };
+    }
+  }
+  if (chapter.category === 'required') {
+    const required = db.loadChapters(pkg.id, true).filter(c => c.category === 'required');
+    const index = required.findIndex(c => c.id === chapter.id);
+    const previous = required.slice(0, Math.max(index, 0));
+    if (previous.some(c => !db.hasPassedChapter(uid, c.id))) {
+      return { gated: true, allowed: false, code: 'CHAPTER_LOCKED', error: '请先通过上一必修章节考试' };
+    }
+  }
+  const courses = db.loadCourses(pkg.id, true).filter(c => c.chapter_id === chapter.id);
+  if (courses.length === 0) return { gated: true, allowed: false, code: 'NO_COURSES', error: '本章暂未配置课程' };
+  const done = new Set(db.getProgressByUid(uid).filter(p => p.completed === 1).map(p => p.course_id));
+  const remaining = courses.filter(c => !done.has(c.id));
+  if (remaining.length) {
+    return { gated: true, allowed: false, code: 'COURSES_INCOMPLETE', remaining_courses: remaining.length, total_courses: courses.length, error: `请先完成本章课程（还差 ${remaining.length} 门）` };
+  }
+  return { gated: true, allowed: true, chapter_id: chapter.id };
+}
+
 function formatDuration(seconds) {
   const d = Math.floor(seconds / 86400);
   const h = Math.floor((seconds % 86400) / 3600);
@@ -324,12 +360,64 @@ function formatDuration(seconds) {
   return `${m} 分钟`;
 }
 
+function isPackageChainLocked(pkg, uid) {
+  if (pkg.key !== 'trainer' || isTestUid(uid)) return false;
+  if (uid && db.getQualificationGrant(uid, 'sister')) return false;
+  const sister = db.loadCoursePackages().find(p => p.key === 'sister');
+  if (!sister || !sister.exam_config_id || !uid) return true;
+  const result = db.getLatestResult(uid, sister.exam_config_id);
+  return !result || result.percentage < PASS_SCORE;
+}
+
+function buildChapterStates(pkg, uid, courseList, chainLocked) {
+  const chapters = db.loadChapters(pkg.id, true);
+  const configs = db.loadExamConfigs();
+  let previousPassed = true;
+  return chapters.map(chapter => {
+    const chapterCourses = courseList.filter(c => c.chapter_id === chapter.id);
+    const completed = chapterCourses.filter(c => c.completed).length;
+    const latest = uid ? db.getLatestChapterResult(uid, chapter.id) : null;
+    const passed = Boolean(latest && latest.percentage >= PASS_SCORE);
+    const unlocked = isTestUid(uid) || (!chainLocked && (chapter.category === 'optional' || previousPassed));
+    const config = configs.find(c => c.id === chapter.exam_config_id);
+    let examStatus = { status: chapter.category === 'optional' ? 'optional' : 'locked' };
+    if (chapter.category !== 'optional') {
+      if (!unlocked && !isTestUid(uid)) {
+        examStatus = { status: 'locked', reason: '请先通过上一必修章节考试' };
+      } else if (chapterCourses.length === 0) {
+        examStatus = { status: 'no_courses', reason: '本章暂未配置课程' };
+      } else if (!chapter.exam_config_id || !config) {
+        examStatus = { status: 'no_exam', reason: '本章暂未配置考试' };
+      } else if (isTestUid(uid)) {
+        examStatus = { status: 'ready', exam_config_id: chapter.exam_config_id };
+      } else if (passed) {
+        examStatus = { status: 'passed', percentage: latest.percentage, total_score: latest.total_score, max_score: latest.max_score, exam_name: latest.exam_name };
+      } else {
+        examStatus = buildLockStatus({ ...pkg, exam_config_id: chapter.exam_config_id }, latest,
+          completed === chapterCourses.length, chapterCourses.length, completed);
+      }
+    }
+    if (chapter.category === 'required') previousPassed = previousPassed && passed;
+    return {
+      ...chapter,
+      exam_name: config ? config.name : '',
+      course_count: chapterCourses.length,
+      completed_courses: completed,
+      all_completed: chapterCourses.length > 0 && completed === chapterCourses.length,
+      unlocked,
+      passed,
+      latest_percentage: latest ? latest.percentage : null,
+      exam_status: examStatus,
+      course_ids: chapterCourses.map(c => c.id)
+    };
+  });
+}
+
 // 组装某 uid 在某课包下的学习状态（学习首页 / 管理端共用）
 function buildPackageState(pkg, uid) {
   const courses = db.loadCourses(pkg.id, true);
   const progressRows = uid ? db.getProgressByUid(uid) : [];
   const progressMap = new Map(progressRows.map(p => [p.course_id, p]));
-
   const courseList = courses.map(c => {
     const p = progressMap.get(c.id);
     return {
@@ -338,9 +426,11 @@ function buildPackageState(pkg, uid) {
       title: c.title,
       type: c.type,
       video_path: c.video_path,
+      image_path: c.image_path || '',
       duration_minutes: c.duration_minutes,
       sort: c.sort,
       category: c.category || 'required',
+      chapter_id: c.chapter_id || null,
       content: c.content || '',
       watched_seconds: p ? p.watched_seconds : 0,
       progress_percent: p ? p.progress_percent : 0,
@@ -352,23 +442,43 @@ function buildPackageState(pkg, uid) {
   const requiredList = courseList.filter(c => c.category !== 'optional');
   const completedCount = requiredList.filter(c => c.completed).length;
   const allCompleted = requiredList.length > 0 && completedCount === requiredList.length;
+  const chainLocked = isPackageChainLocked(pkg, uid);
+  const legacyLatest = pkg.chapter_mode && pkg.exam_config_id && uid ? db.getLatestResult(uid, pkg.exam_config_id) : null;
+  const legacyPassed = Boolean(legacyLatest && legacyLatest.percentage >= PASS_SCORE);
+  const chapterStates = (pkg.chapter_mode ? buildChapterStates(pkg, uid, courseList, chainLocked) : [])
+    .map(ch => legacyPassed ? { ...ch, unlocked: true } : ch);
+  const lockMap = new Map(chapterStates.map(ch => [ch.id, !ch.unlocked && !isTestUid(uid)]));
+  const visibleCourses = courseList.map(c => {
+    const locked = lockMap.get(c.chapter_id) === true;
+    return {
+      ...c,
+      locked,
+      content: locked ? '' : c.content,
+      video_path: locked ? '' : c.video_path
+    };
+  });
 
-  // 晋级链：培训师课包需先通过姐妹团考试（无论是否已配置考试都生效；测试账号不受限）
-  let chainLocked = false;
-  if (pkg.key === 'trainer' && !isTestUid(uid)) {
-    const sister = db.loadCoursePackages().find(p => p.key === 'sister');
-    if (sister && sister.exam_config_id && uid) {
-      const sr = db.getLatestResult(uid, sister.exam_config_id);
-      chainLocked = !sr || sr.percentage < PASS_SCORE;
-    } else {
-      // 未配置姐妹团考试或未登录：没人能通过姐妹团 → 培训师课包保持锁定
-      chainLocked = true;
-    }
-  }
-
-  // 考试状态（测试账号：永远可考）
   let examStatus;
-  if (isTestUid(uid)) {
+  let qualificationReady = false;
+  if (pkg.chapter_mode) {
+    const requiredChapters = chapterStates.filter(ch => ch.category === 'required');
+    qualificationReady = legacyPassed || (requiredChapters.length > 0 && requiredChapters.every(ch => ch.passed));
+    if (chainLocked) {
+      examStatus = { status: 'locked', chain_locked: true, reason: '需先通过姐妹团考试' };
+    } else if (qualificationReady) {
+      const last = [...requiredChapters].reverse().find(ch => ch.latest_percentage !== null);
+      examStatus = {
+        status: 'passed',
+        percentage: legacyPassed ? legacyLatest.percentage : (last ? last.latest_percentage : 100),
+        exam_name: legacyPassed ? legacyLatest.exam_name : (last ? last.exam_name : '')
+      };
+    } else {
+      const current = requiredChapters.find(ch => !ch.passed);
+      examStatus = current
+        ? { ...current.exam_status, chapter_id: current.id, chapter_title: current.title, exam_name: current.exam_name }
+        : { status: 'no_exam' };
+    }
+  } else if (isTestUid(uid)) {
     examStatus = pkg.exam_config_id ? { status: 'ready', exam_config_id: pkg.exam_config_id } : { status: 'no_exam' };
   } else if (chainLocked) {
     examStatus = { status: 'locked', chain_locked: true, reason: '需先通过姐妹团考试' };
@@ -390,8 +500,12 @@ function buildPackageState(pkg, uid) {
     description: pkg.description,
     cooldown_days: pkg.cooldown_days,
     exam_config_id: pkg.exam_config_id,
+    chapter_mode: Boolean(pkg.chapter_mode),
+    chapter_count: chapterStates.length,
+    chapters: chapterStates,
+    qualification_ready: qualificationReady,
     sort: pkg.sort,
-    courses: courseList,
+    courses: visibleCourses,
     total_courses: requiredList.length,
     completed_courses: completedCount,
     all_completed: allCompleted,
@@ -419,6 +533,16 @@ function buildLockStatus(pkg, latest, allCompleted, totalCourses, completedCount
   return { status: 'ready', exam_config_id: pkg.exam_config_id };
 }
 
+function canAccessCourse(uid, courseId) {
+  const course = db.getCourseById(courseId);
+  if (!course) return false;
+  const pkg = db.getCoursePackageById(course.package_id);
+  if (!pkg || !pkg.chapter_mode || isTestUid(uid)) return true;
+  const state = buildPackageState(pkg, uid);
+  const current = state.courses.find(c => c.id === course.id);
+  return Boolean(current && !current.locked);
+}
+
 // 视频/上传文件静态服务（支持 Range，用于视频拖动）
 function serveUpload(req, res, pathname) {
   const filename = path.basename(decodeURIComponent(pathname.replace(/^\/uploads\//, '')));
@@ -433,7 +557,7 @@ function serveUpload(req, res, pathname) {
   const mimeTypes = {
     '.mp4': 'video/mp4', '.webm': 'video/webm', '.mov': 'video/quicktime',
     '.m4v': 'video/mp4', '.mkv': 'video/x-matroska', '.avi': 'video/x-msvideo',
-    '.mp3': 'audio/mpeg', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif'
+    '.mp3': 'audio/mpeg', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp'
   };
   const mime = mimeTypes[ext] || 'application/octet-stream';
   const range = req.headers.range;
@@ -1113,6 +1237,8 @@ const server = http.createServer((req, res) => {
       score: scoreMap[q.type] || 5
     }));
 
+    const chapter = db.getChapterByExamConfig(config.id);
+    const chapterPkg = chapter ? db.getCoursePackageById(chapter.package_id) : null;
     res.writeHead(200);
     res.end(JSON.stringify({
       success: true,
@@ -1121,7 +1247,11 @@ const server = http.createServer((req, res) => {
         timeLimit: config.timeLimit || 0,
         totalQuestions: allQuestions.length,
         exam_id: config.id,
-        exam_name: config.name
+        exam_name: config.name,
+        chapter_id: chapter ? chapter.id : null,
+        chapter_title: chapter ? chapter.title : '',
+        package_name: chapterPkg ? chapterPkg.name : '',
+        pass_score: PASS_SCORE
       }
     }));
     return;
@@ -1471,9 +1601,11 @@ const server = http.createServer((req, res) => {
       // 保存结果（含设备指纹和 IP）
       const startTime = body.startTime || new Date().toISOString();
       const endTime = new Date().toISOString();
+      const chapter = db.getChapterByExamConfig(examConfig.id);
       const resultRecord = {
         id: resultId,
         exam_id: examConfig.id,
+        chapter_id: chapter ? chapter.id : null,
         exam_name: examConfig.name,
         user_name: body.userName || '',
         user_uid: userUid,
@@ -2075,12 +2207,26 @@ const server = http.createServer((req, res) => {
         res.end(JSON.stringify({ success: false, error: '课包不存在' }));
         return;
       }
-      if (!pkg.exam_config_id) {
-        res.writeHead(400);
-        res.end(JSON.stringify({ success: false, error: '该课包还未配置考试' }));
-        return;
+      let latest = null;
+      if (pkg.chapter_mode) {
+        const state = buildPackageState(pkg, uid);
+        if (!state.qualification_ready) {
+          res.writeHead(403);
+          res.end(JSON.stringify({ success: false, error: '全部必修章节考试通过后才能申请资质' }));
+          return;
+        }
+        const chapters = state.chapters.filter(ch => ch.category === 'required' && ch.passed);
+        const results = chapters.map(ch => db.getLatestChapterResult(uid, ch.id)).filter(Boolean)
+          .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        latest = results[0] || db.getLatestResult(uid, pkg.exam_config_id);
+      } else {
+        if (!pkg.exam_config_id) {
+          res.writeHead(400);
+          res.end(JSON.stringify({ success: false, error: '该课包还未配置考试' }));
+          return;
+        }
+        latest = db.getLatestResult(uid, pkg.exam_config_id);
       }
-      const latest = db.getLatestResult(uid, pkg.exam_config_id);
       if (!latest || latest.percentage < PASS_SCORE) {
         res.writeHead(403);
         res.end(JSON.stringify({ success: false, error: '考试通过后才能申请资质' }));
@@ -2113,9 +2259,37 @@ const server = http.createServer((req, res) => {
           percentage: app.percentage, created_at: app.created_at, reviewed_at: app.reviewed_at
         };
       }
+      const grant = uid ? db.getQualificationGrant(uid, key) : null;
+      if (grant && (!data[key] || data[key].status !== 'approved')) {
+        data[key] = {
+          id: null, status: 'approved', source: 'manual', reason: '',
+          percentage: null, created_at: grant.created_at, reviewed_at: grant.created_at
+        };
+      }
     }
     res.writeHead(200);
     res.end(JSON.stringify({ success: true, data }));
+    return;
+  }
+
+  if (pathname === '/api/admin/qualification-grants' && req.method === 'POST') {
+    parseBody(req, (err, body) => {
+      if (err) {
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: 'Invalid JSON body' }));
+        return;
+      }
+      const uid = String(body.uid || '').trim();
+      if (!uid) {
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: '缺少 uid' }));
+        return;
+      }
+      const grants = { sister: Boolean(body.sister), trainer: Boolean(body.trainer) };
+      db.syncQualificationGrants(uid, grants);
+      res.writeHead(200);
+      res.end(JSON.stringify({ success: true, data: { uid, ...grants } }));
+    });
     return;
   }
 
@@ -2177,6 +2351,11 @@ const server = http.createServer((req, res) => {
         res.end(JSON.stringify({ success: false, error: 'Course not found' }));
         return;
       }
+      if (!canAccessCourse(uid, courseId)) {
+        res.writeHead(403);
+        res.end(JSON.stringify({ success: false, error: '该课程所属章节尚未解锁' }));
+        return;
+      }
       const requiredSeconds = isTestUid(uid) ? 1 : (course.duration_minutes || 0) * 60;
       const progress = db.addHeartbeat(uid, body.nickname || '', courseId, seconds, requiredSeconds);
       res.writeHead(200);
@@ -2215,6 +2394,11 @@ const server = http.createServer((req, res) => {
         res.end(JSON.stringify({ success: false, error: 'Course not found' }));
         return;
       }
+      if (!canAccessCourse(uid, courseId)) {
+        res.writeHead(403);
+        res.end(JSON.stringify({ success: false, error: '该课程所属章节尚未解锁' }));
+        return;
+      }
       const progress = db.saveVideoProgress(
         uid, body.nickname || '', courseId,
         Number(body.watched_seconds) || 0,
@@ -2234,12 +2418,88 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  // ===== 管理端：章节与章节考试配置 =====
+
+  if (pathname === '/api/admin/chapters' && req.method === 'GET') {
+    const packageId = query.package_id ? parseInt(query.package_id) : null;
+    res.writeHead(200);
+    res.end(JSON.stringify({ success: true, data: db.loadChapters(packageId) }));
+    return;
+  }
+
+  if (pathname === '/api/admin/chapters' && req.method === 'POST') {
+    parseBody(req, (err, body) => {
+      if (err) {
+        res.writeHead(400); res.end(JSON.stringify({ success: false, error: 'Invalid JSON body' })); return;
+      }
+      const packageId = parseInt(body.package_id);
+      const title = String(body.title || '').trim();
+      const examConfigId = body.exam_config_id ? parseInt(body.exam_config_id) : null;
+      if (!packageId || !db.getCoursePackageById(packageId) || !title) {
+        res.writeHead(400); res.end(JSON.stringify({ success: false, error: '课包和章节名称必填' })); return;
+      }
+      if (examConfigId && !db.loadExamConfigs().some(c => c.id === examConfigId)) {
+        res.writeHead(400); res.end(JSON.stringify({ success: false, error: '所选试卷不存在' })); return;
+      }
+      const linked = examConfigId ? db.getChapterByExamConfig(examConfigId) : null;
+      if (linked) {
+        res.writeHead(409); res.end(JSON.stringify({ success: false, error: `该试卷已关联「${linked.title}」` })); return;
+      }
+      const id = db.saveChapter({
+        package_id: packageId, title, description: String(body.description || '').trim(),
+        category: body.category === 'optional' ? 'optional' : 'required',
+        sort: Number(body.sort) || 0, exam_config_id: examConfigId, enabled: body.enabled !== false
+      });
+      res.writeHead(200); res.end(JSON.stringify({ success: true, data: db.getChapterById(id) }));
+    });
+    return;
+  }
+
+  const chapterMatch = pathname.match(/^\/api\/admin\/chapters\/(\d+)$/);
+  if (chapterMatch && req.method === 'PUT') {
+    const chapterId = parseInt(chapterMatch[1]);
+    parseBody(req, (err, body) => {
+      if (err) {
+        res.writeHead(400); res.end(JSON.stringify({ success: false, error: 'Invalid JSON body' })); return;
+      }
+      const existing = db.getChapterById(chapterId);
+      if (!existing) {
+        res.writeHead(404); res.end(JSON.stringify({ success: false, error: '章节不存在' })); return;
+      }
+      const updated = { ...existing, ...body, id: chapterId, package_id: existing.package_id };
+      updated.title = String(updated.title || '').trim();
+      if (!updated.title) {
+        res.writeHead(400); res.end(JSON.stringify({ success: false, error: '章节名称必填' })); return;
+      }
+      const linked = updated.exam_config_id ? db.getChapterByExamConfig(updated.exam_config_id) : null;
+      if (linked && linked.id !== chapterId) {
+        res.writeHead(409); res.end(JSON.stringify({ success: false, error: `该试卷已关联「${linked.title}」` })); return;
+      }
+      db.saveChapter(updated);
+      res.writeHead(200); res.end(JSON.stringify({ success: true, data: db.getChapterById(chapterId) }));
+    });
+    return;
+  }
+
+  if (chapterMatch && req.method === 'DELETE') {
+    const chapterId = parseInt(chapterMatch[1]);
+    if (!db.getChapterById(chapterId)) {
+      res.writeHead(404); res.end(JSON.stringify({ success: false, error: '章节不存在' })); return;
+    }
+    if (!db.deleteChapter(chapterId)) {
+      res.writeHead(409); res.end(JSON.stringify({ success: false, error: '章节内还有课程，请先移动课程再删除' })); return;
+    }
+    res.writeHead(200); res.end(JSON.stringify({ success: true }));
+    return;
+  }
+
   // ===== 管理端：课程包 CRUD =====
 
   if (pathname === '/api/admin/packages' && req.method === 'GET') {
     const packages = db.loadCoursePackages().map(p => ({
       ...p,
-      courses: db.loadCourses(p.id)
+      courses: db.loadCourses(p.id),
+      chapters: db.loadChapters(p.id)
     }));
     res.writeHead(200);
     res.end(JSON.stringify({ success: true, data: packages }));
@@ -2323,25 +2583,68 @@ const server = http.createServer((req, res) => {
         return;
       }
       const packageId = parseInt(body.package_id);
-      if (!packageId || !db.getCoursePackageById(packageId)) {
+      const pkg = packageId ? db.getCoursePackageById(packageId) : null;
+      if (!pkg) {
         res.writeHead(400);
         res.end(JSON.stringify({ success: false, error: 'package_id 无效' }));
         return;
+      }
+      const category = body.category === 'optional' ? 'optional' : 'required';
+      let chapterId = body.chapter_id ? parseInt(body.chapter_id) : null;
+      if (!chapterId) {
+        const chapter = db.loadChapters(packageId).find(c => c.category === category);
+        chapterId = chapter ? chapter.id : null;
+      }
+      if (chapterId) {
+        const chapter = db.getChapterById(chapterId);
+        if (!chapter || chapter.package_id !== packageId || chapter.category !== category) {
+          res.writeHead(400); res.end(JSON.stringify({ success: false, error: '课程章节与课包或必修分类不一致' })); return;
+        }
       }
       const course = {
         package_id: packageId,
         title: body.title || '未命名课程',
         type: body.type === 'article' ? 'article' : 'video',
         video_path: body.video_path || '',
+        image_path: body.image_path || '',
         content: body.content || '',
         duration_minutes: typeof body.duration_minutes === 'number' ? body.duration_minutes : 0,
         sort: body.sort || 0,
-        category: body.category === 'optional' ? 'optional' : 'required',
+        category,
+        chapter_id: chapterId,
         enabled: body.enabled !== false
       };
       const id = db.saveCourse(course);
       res.writeHead(200);
       res.end(JSON.stringify({ success: true, data: db.getCourseById(id) }));
+    });
+    return;
+  }
+
+  const courseImageMatch = pathname.match(/^\/api\/admin\/courses\/(\d+)\/generate-image$/);
+  if (courseImageMatch && req.method === 'POST') {
+    const courseId = parseInt(courseImageMatch[1]);
+    parseBody(req, async (err, body) => {
+      if (err) {
+        res.writeHead(400);
+        res.end(JSON.stringify({ success: false, error: 'Invalid JSON body' }));
+        return;
+      }
+      const course = db.getCourseById(courseId);
+      if (!course) {
+        res.writeHead(404);
+        res.end(JSON.stringify({ success: false, error: 'Course not found' }));
+        return;
+      }
+      try {
+        const imagePath = await generateCourseImage(course, body.prompt, UPLOADS_DIR);
+        db.saveCourse({ ...course, image_path: imagePath });
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, data: { path: imagePath, course: db.getCourseById(courseId) } }));
+      } catch (e) {
+        res.writeHead(500);
+        res.end(JSON.stringify({ success: false, error: e.message || '图片生成失败' }));
+      }
     });
     return;
   }
@@ -2362,6 +2665,12 @@ const server = http.createServer((req, res) => {
         return;
       }
       const updated = { ...existing, ...body, id: courseId, package_id: existing.package_id };
+      if (updated.chapter_id) {
+        const chapter = db.getChapterById(updated.chapter_id);
+        if (!chapter || chapter.package_id !== existing.package_id || chapter.category !== updated.category) {
+          res.writeHead(400); res.end(JSON.stringify({ success: false, error: '课程章节与课包或必修分类不一致' })); return;
+        }
+      }
       db.saveCourse(updated);
       res.writeHead(200);
       res.end(JSON.stringify({ success: true, data: db.getCourseById(courseId) }));
@@ -2416,6 +2725,57 @@ const server = http.createServer((req, res) => {
         fs.unlink(filePath, () => {});
         res.writeHead(413);
         res.end(JSON.stringify({ success: false, error: '文件超过 500MB 限制' }));
+      }
+    });
+    req.pipe(ws);
+    ws.on('finish', () => {
+      if (rejected || res.writableEnded) return;
+      res.writeHead(200);
+      res.end(JSON.stringify({ success: true, data: { path: '/uploads/' + safeName, size } }));
+    });
+    ws.on('error', (e) => {
+      if (res.writableEnded) return;
+      res.writeHead(500);
+      res.end(JSON.stringify({ success: false, error: '写入文件失败: ' + e.message }));
+    });
+    req.on('error', () => { ws.destroy(); fs.unlink(filePath, () => {}); });
+    return;
+  }
+
+  // ===== 管理端：课程图标上传 =====
+  if (pathname === '/api/admin/upload-image' && req.method === 'POST') {
+    const MAX_SIZE = 5 * 1024 * 1024;
+    const rawName = decodeURIComponent(req.headers['x-filename'] || 'image.png');
+    const ext = path.extname(rawName).toLowerCase();
+    const allowedExts = ['.png', '.jpg', '.jpeg', '.webp', '.gif'];
+    if (!allowedExts.includes(ext)) {
+      res.writeHead(400);
+      res.end(JSON.stringify({ success: false, error: '仅支持 PNG、JPG、WebP 或 GIF 图片' }));
+      req.resume();
+      return;
+    }
+    const contentLength = parseInt(req.headers['content-length'] || '0');
+    if (contentLength > MAX_SIZE) {
+      res.writeHead(413);
+      res.end(JSON.stringify({ success: false, error: '图片超过 5MB 限制' }));
+      req.resume();
+      return;
+    }
+    const safeName = 'course-icon-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + ext;
+    const filePath = path.join(UPLOADS_DIR, safeName);
+    const ws = fs.createWriteStream(filePath);
+    let size = 0;
+    let rejected = false;
+    req.on('data', chunk => {
+      size += chunk.length;
+      if (size > MAX_SIZE && !rejected) {
+        rejected = true;
+        req.unpipe(ws);
+        req.destroy();
+        ws.destroy();
+        fs.unlink(filePath, () => {});
+        res.writeHead(413);
+        res.end(JSON.stringify({ success: false, error: '图片超过 5MB 限制' }));
       }
     });
     req.pipe(ws);

@@ -1,0 +1,39 @@
+.mag-page {
+  --mag-ink: #2f2118;
+  --mag-paper: #f6f3ed;
+  --mag-violet: #64300f;
+  --mag-lavender: #f1e7d8;
+  --mag-teal: #64300f;
+  --mag-magenta: #b54a42;
+  --mag-muted: #57493f;
+  --mag-line: #e4dcd0;
+  min-height: 100vh;
+  background: var(--mag-paper);
+  color: var(--mag-ink);
+}
+.mag-page ::selection { background: #f9e8bd; color: var(--mag-ink); }
+.mag-shell { width: 100%; max-width: 960px; margin: 0 auto; padding-left: clamp(20px,4vw,36px); padding-right: clamp(20px,4vw,36px); }
+.mag-serif { font-family: inherit; }
+.mag-topbar { background: rgba(255,250,242,.92); border-bottom: 1px solid var(--mag-line); }
+.mag-topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 66px; padding-top: 10px; padding-bottom: 10px; }
+.mag-brand { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 800; }
+.mag-logo { width: 40px; height: 40px; object-fit: cover; border-radius: 12px; }
+.mag-back { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex-shrink: 0; border: 1px solid var(--mag-line); border-radius: 12px; background: #fffdf9; color: var(--mag-ink); }
+.mag-back svg { width: 18px; height: 18px; }
+.mag-user { text-align: right; font-size: 12px; font-weight: 700; }
+.mag-user small { display: block; margin-top: 2px; color: var(--mag-muted); font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.mag-primary,
+.mag-secondary { min-height: 44px; padding: 0 18px; border-radius: 12px; font-size: 13px; font-weight: 800; }
+.mag-primary { border: 1px solid var(--mag-ink); background: var(--mag-ink); color: #fffaf2; }
+.mag-secondary { border: 1px solid var(--mag-line); background: #fffdf9; color: var(--mag-ink); }
+.mag-primary:disabled,
+.mag-secondary:disabled { opacity: .55; }
+.mag-page button:focus-visible,
+.mag-page input:focus-visible { outline: 3px solid rgba(232,169,60,.5); outline-offset: 3px; }
+.mag-page .bottom-nav { border-top: 1px solid rgba(228,220,208,.9); }
+.mag-page .bnav-item { color: #57493f; }
+.mag-page .bnav-item.active { color: #64300f; }
+
+@media (max-width: 380px) {
+  .mag-shell { padding-left: 16px; padding-right: 16px; }
+}

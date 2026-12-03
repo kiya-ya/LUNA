@@ -1,72 +1,158 @@
-<template> <div class="min-h-screen relative overflow-hidden" style="background: linear-gradient(135deg, #8E6BC8 0%, #C9A7EB 40%, #F6D365 100%);"> <!-- 背景装饰（静态） --> <div class="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-purple-300/20 blur-3xl"></div> <div class="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-yellow-300/20 blur-3xl"></div> <!-- 顶部固定栏（带安全区域） --> <header class="fixed top-0 left-0 right-0 z-50 safe-area-top"> <div class="glass-header max-w-3xl mx-auto px-4 pt-safe-top pb-3 flex items-center justify-between"> <div class="flex items-center gap-2"> <span class="text-sm font-bold text-white/90">第 {{ store.currentIndex + 1 }}/{{ store.totalQuestions }} 题</span> </div> <div class="flex items-center gap-3"> <span v-if="store.timeLimitMin > 0" class="text-xs flex items-center gap-1 transition-colors" :class="[store.timerClass, store.isDanger ? 'animate-pulse' : '']"> <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" stroke-width="2"/><path stroke-linecap="round" stroke-width="2" d="M12 9v4l2.5 2.5M9 2h6"/></svg> <span class="tabular-nums">{{ store.timerText }}</span> </span> <span class="text-xs text-white/70">已答 <span class="font-bold text-white">{{ store.answeredCount }}</span> 题</span> </div> </div> <!-- 进度条 --> <div class="h-1 bg-white/10 max-w-3xl mx-auto"> <div class="h-full bg-gradient-to-r from-primary to-secondary transition-all duration-500" :style="{ width: ((store.currentIndex + 1) / store.totalQuestions * 100) + '%' }"></div> </div> </header> <!-- 主体内容区（键盘弹起时动态调整） --> <main class="max-w-3xl mx-auto px-4 pt-safe-header pb-safe-bottom" :style="{ paddingBottom: keyboardHeight > 0 ? '20px' : '2rem' }"> <div class="glass-card-exam rounded-3xl p-5 md:p-6 relative z-10" v-if="store.currentQuestion" :key="store.currentQuestion.id"> <!-- 题号 + 题型标签 + 分值（第一行） --> <div class="flex items-center gap-2 mb-3"> <span class="w-10 h-10 bg-gradient-to-br from-primary to-secondary text-white rounded-xl flex items-center justify-center font-bold text-sm shadow-lg shrink-0">{{ store.currentIndex + 1 }}</span> <span class="px-3 py-1.5 bg-purple-100 text-primary text-xs font-bold rounded-full shrink-0">
-            {{ typeLabel }}
-          </span> <span class="px-3 py-1.5 bg-yellow-100 text-orange-600 text-xs font-bold rounded-full shrink-0">
-            {{ store.currentQuestion.score || 5 }} 分
-          </span> </div> <!-- 导航按钮（第二行） --> <div class="flex items-center justify-between gap-2 mb-4"> <button
-            @click="goPrev"
-            :disabled="store.isFirst"
-            class="h-10 px-3 bg-white/90 hover:bg-white disabled:opacity-30 disabled:pointer-events-none text-gray-700 text-xs font-bold rounded-xl transition-all flex items-center gap-1 border border-gray-200/80 shadow-sm touch-target"
-          > <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg> <span class="hidden sm:inline">上一题</span> </button> <button
-            v-if="!store.isLast"
-            @click="goNext"
-            class="h-10 px-3 bg-white/90 hover:bg-white text-gray-700 text-xs font-bold rounded-xl transition-all flex items-center gap-1 border border-gray-200/80 shadow-sm touch-target"
-          > <span class="hidden sm:inline">下一题</span> <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg> </button> <button
-            v-else
-            @click="confirmSubmit"
-            class="h-10 px-4 bg-success hover:bg-success/90 text-white text-xs font-bold rounded-xl transition-all flex items-center gap-1 border border-success/50 shadow-sm touch-target"
-          > <span>交卷</span> </button> </div> <!-- 题干 --> <h2 class="text-lg md:text-xl font-bold text-gray-900 leading-relaxed mb-5">
-          {{ store.currentQuestion.title }}
-        </h2> <!-- 单选题选项区 --> <div v-if="store.currentQuestion.type === 'single'" class="space-y-3"> <div
+<template>
+  <div class="mag-page exam-page">
+    <header class="exam-header">
+      <div class="exam-header-inner">
+        <div class="exam-heading">
+          <h1>{{ store.chapterTitle || store.examName || '资格考试' }}</h1>
+          <span>{{ store.packageName ? `${store.packageName} · ` : '' }}{{ store.examName }} · 第 {{ store.currentIndex + 1 }}/{{ store.totalQuestions }} 题</span>
+        </div>
+        <div class="exam-metrics">
+          <span v-if="store.timeLimitMin > 0" class="exam-timer" :class="{ warning: store.isWarning, danger: store.isDanger }">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+            {{ store.timerText }}
+          </span>
+          <span>已答 <strong>{{ store.answeredCount }}</strong> 题</span>
+        </div>
+      </div>
+      <div class="exam-progress"><span :style="{ width: (store.totalQuestions ? (store.currentIndex + 1) / store.totalQuestions * 100 : 0) + '%' }"></span></div>
+    </header>
+
+    <main class="exam-main" :style="{ paddingBottom: keyboardHeight > 0 ? '110px' : '106px' }">
+      <section v-if="store.currentQuestion" :key="store.currentQuestion.id" class="question-sheet" :aria-labelledby="`question-${store.currentQuestion.id}`">
+        <div class="question-meta">
+          <span class="question-number">{{ String(store.currentIndex + 1).padStart(2, '0') }}</span>
+          <span class="question-type">{{ typeLabel }}</span>
+          <span class="question-score">{{ store.currentQuestion.score || 5 }} 分</span>
+          <span class="question-pass">{{ store.passScore }} 分及格</span>
+        </div>
+        <div class="question-nav-top">
+          <button type="button" @click="goPrev" :disabled="store.isFirst" class="question-nav-button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            上一题
+          </button>
+          <button v-if="!store.isLast" type="button" @click="goNext" class="question-nav-button">
+            下一题
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <button v-else type="button" @click="confirmSubmit" class="question-nav-button submit-last">交卷</button>
+        </div>
+
+        <h2 :id="`question-${store.currentQuestion.id}`" class="mag-serif question-title">{{ store.currentQuestion.title }}</h2>
+
+        <div v-if="store.currentQuestion.type === 'single'" class="answer-options">
+          <button
             v-for="(opt, i) in store.currentQuestion.options"
             :key="'s-' + store.currentQuestion.id + '-' + i"
+            type="button"
+            class="answer-option"
+            :class="{ selected: store.userAnswers[store.currentIndex] === String.fromCharCode(65 + i) }"
+            :aria-pressed="store.userAnswers[store.currentIndex] === String.fromCharCode(65 + i)"
             @click="selectOption(String.fromCharCode(65 + i))"
-            class="option-glass w-full p-4 md:p-5 border-2 rounded-2xl cursor-pointer flex items-center gap-3 transition-all duration-200 hover:bg-white hover:border-gray-300 touch-target"
-            :class="store.userAnswers[store.currentIndex] === String.fromCharCode(65 + i) ? 'border-primary bg-primary/10 shadow-md' : 'border-gray-200 bg-white/70'"
-          > <span
-              class="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-sm shrink-0 transition-all"
-              :class="store.userAnswers[store.currentIndex] === String.fromCharCode(65 + i) ? 'bg-gradient-to-br from-primary to-secondary text-white shadow-md' : 'bg-gray-100 text-gray-600'"
-            >
-              {{ String.fromCharCode(65 + i) }}
-            </span> <span class="text-base md:text-lg text-gray-800 leading-relaxed">{{ opt }}</span> </div> </div> <!-- 多选题选项区 --> <div v-else-if="store.currentQuestion.type === 'multiple'" class="space-y-3"> <div
+          >
+            <span class="option-letter">{{ String.fromCharCode(65 + i) }}</span>
+            <span class="option-text">{{ opt }}</span>
+            <svg v-if="store.userAnswers[store.currentIndex] === String.fromCharCode(65 + i)" class="option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+          </button>
+        </div>
+
+        <div v-else-if="store.currentQuestion.type === 'multiple'" class="answer-options">
+          <button
             v-for="(opt, i) in store.currentQuestion.options"
             :key="'m-' + store.currentQuestion.id + '-' + i"
+            type="button"
+            class="answer-option"
+            :class="{ selected: isMultipleSelected(String.fromCharCode(65 + i)) }"
+            :aria-pressed="isMultipleSelected(String.fromCharCode(65 + i))"
             @click="toggleMultipleOption(String.fromCharCode(65 + i))"
-            class="option-glass w-full p-4 md:p-5 border-2 rounded-2xl cursor-pointer flex items-center gap-3 transition-all duration-200 hover:bg-white hover:border-gray-300 touch-target"
-            :class="isMultipleSelected(String.fromCharCode(65 + i)) ? 'border-primary bg-primary/10 shadow-md' : 'border-gray-200 bg-white/70'"
-          > <span
-              class="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-sm shrink-0 transition-all"
-              :class="isMultipleSelected(String.fromCharCode(65 + i)) ? 'bg-gradient-to-br from-primary to-secondary text-white shadow-md' : 'bg-gray-100 text-gray-600'"
-            >
-              {{ String.fromCharCode(65 + i) }}
-            </span> <span class="text-base md:text-lg text-gray-800 leading-relaxed">{{ opt }}</span> <svg v-if="isMultipleSelected(String.fromCharCode(65 + i))" class="w-5 h-5 ml-auto shrink-0 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg> </div> </div> <!-- 填空题输入区 --> <div v-else-if="store.currentQuestion.type === 'fill'" class="space-y-4"> <div v-for="blank in store.currentQuestion.blanks" :key="'f-' + store.currentQuestion.id + '-' + blank.blank_no" class="flex items-center gap-3"> <span class="text-sm font-bold text-gray-700 shrink-0">空{{ blank.blank_no }}:</span> <input
+          >
+            <span class="option-letter">{{ String.fromCharCode(65 + i) }}</span>
+            <span class="option-text">{{ opt }}</span>
+            <svg v-if="isMultipleSelected(String.fromCharCode(65 + i))" class="option-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+          </button>
+        </div>
+
+        <div v-else-if="store.currentQuestion.type === 'fill'" class="fill-answers">
+          <label v-for="blank in store.currentQuestion.blanks" :key="'f-' + store.currentQuestion.id + '-' + blank.blank_no">
+            <span>第 {{ blank.blank_no }} 空</span>
+            <input
               v-model="fillAnswers[blank.blank_no]"
               @input="onFillInput"
               @focus="onInputFocus"
               @blur="onInputBlur"
               type="text"
               :placeholder="`请输入第${blank.blank_no}空答案`"
-              class="flex-1 h-12 px-4 text-base border-2 border-gray-200 rounded-2xl focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all bg-white text-gray-900 placeholder-gray-400"
-            /> </div> </div> <!-- 简答题输入区 --> <div v-else-if="store.currentQuestion.type === 'essay'"> <textarea
+            >
+          </label>
+        </div>
+
+        <div v-else-if="store.currentQuestion.type === 'essay'" class="essay-answer">
+          <textarea
+            id="textAnswer"
             v-model="textAnswer"
             @input="onTextInput"
             @focus="onInputFocus"
             @blur="onInputBlur"
-            placeholder="请在此输入你的答案..."
-            :style="{ height: keyboardHeight > 0 ? '120px' : '160px' }"
-            class="w-full p-4 text-base border-2 border-gray-200 rounded-2xl resize-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all bg-white text-gray-900 placeholder-gray-400"
-          ></textarea> <p class="text-xs text-gray-400 mt-2 text-right">已输入 {{ textCount }} 字</p> </div> </div> <!-- 加载中 --> <div v-else-if="store.isLoading" class="glass-card-exam rounded-3xl p-8 text-center relative z-10"> <div class="w-12 h-12 border-4 border-gray-200 border-t-primary rounded-full animate-spin mx-auto mb-4"></div> <p class="text-white/80">正在加载题目...</p> </div> <!-- 错误提示 --> <div v-else-if="store.loadError" class="glass-card-exam rounded-3xl p-8 text-center relative z-10"> <p class="text-gray-800 mb-4">{{ store.loadError }}</p> <button @click="store.fetchExamConfig()" class="px-6 py-3 bg-primary hover:bg-primary-dark text-white font-bold rounded-2xl transition-all">重试</button> </div> </main> <!-- 底部题号导航 + 常驻交卷 --> <div class="max-w-3xl mx-auto px-4 mb-4 safe-area-bottom"> <div class="glass-nav p-3 rounded-2xl flex items-center gap-2"> <div class="flex items-center gap-2 overflow-x-auto scrollbar-hide py-1 flex-1"> <button
+            placeholder="请在此输入你的答案…"
+            :style="{ height: keyboardHeight > 0 ? '120px' : '180px' }"
+          ></textarea>
+          <p>已输入 {{ textCount }} 字</p>
+        </div>
+      </section>
+
+      <div v-else-if="store.isLoading" class="exam-state"><span class="loading-line"></span><p>正在加载题目…</p></div>
+      <div v-else-if="store.loadError" class="exam-state"><p>{{ store.loadError }}</p><button type="button" class="mag-primary" @click="store.fetchExamConfig()">重试</button></div>
+    </main>
+
+    <div class="question-dock">
+      <div class="question-dock-inner">
+        <div class="question-numbers" role="group" aria-label="题目导航">
+          <button
             v-for="i in store.totalQuestions"
             :key="'nav-' + i"
-            @click="goToQuestion(i - 1)"
-            class="w-10 h-10 rounded-xl text-sm font-bold flex-shrink-0 flex items-center justify-center transition-all border border-transparent touch-target"
+            type="button"
             :class="navClass(i - 1)"
-          >
-            {{ i }}
-          </button> </div> <button
-          @click="confirmSubmit"
-          class="h-11 px-5 shrink-0 bg-gradient-to-r from-success to-emerald-400 text-white text-sm font-extrabold rounded-xl shadow-md shadow-success/25 transition-all active:scale-90"
-        >交卷</button> </div> </div> <!-- 切屏警告弹窗 --> <div v-if="showLeaveWarning" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4"> <div class="glass-modal rounded-3xl p-6 max-w-sm w-full text-center relative z-10"> <div class="w-14 h-14 bg-warning/20 rounded-full flex items-center justify-center mx-auto mb-4"> <span class="text-3xl"></span> </div> <h3 class="text-lg font-bold text-gray-900 mb-2">切屏警告</h3> <p class="text-gray-600 mb-4">你已离开考试页面 <span class="font-bold text-warning">{{ store.leaveCount }}</span> 次</p> <p class="text-sm text-gray-500 mb-4">累计 5 次将强制交卷，请专注答题。</p> <button @click="showLeaveWarning = false" class="w-full h-12 bg-gradient-to-r from-primary to-secondary text-white font-bold rounded-2xl">我知道了</button> </div> </div> <!-- 提交确认弹窗 --> <div v-if="showSubmitConfirm" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4"> <div class="glass-modal rounded-3xl p-6 max-w-sm w-full relative z-10"> <h3 class="text-lg font-bold text-gray-900 mb-2 text-center">确认交卷？</h3> <p class="text-gray-600 text-center mb-2">你还有 <span class="font-bold text-warning">{{ store.unansweredCount }}</span> 题未作答</p> <p class="text-sm text-gray-500 text-center mb-6">未作答题目将按 0 分计算</p> <div class="flex gap-3"> <button @click="showSubmitConfirm = false" class="flex-1 h-12 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-2xl transition-all">继续答题</button> <button @click="submitExam" class="flex-1 h-12 bg-gradient-to-r from-success to-secondary text-white font-bold rounded-2xl transition-all">确认交卷</button> </div> </div> </div> <!-- 正在阅卷中弹窗 --> <div v-if="showGradingLoading" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[70] flex items-center justify-center p-4"> <div class="glass-modal rounded-3xl p-8 max-w-sm w-full text-center relative z-10"> <div class="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse"> <span class="text-3xl"></span> </div> <h3 class="text-lg font-bold text-gray-900 mb-2">正在阅卷中...</h3> <p class="text-gray-600 text-sm mb-4">AI 正在批改您的简答题，请稍候</p> <div class="flex justify-center"> <div class="w-8 h-8 border-4 border-primary/30 border-t-primary rounded-full animate-spin"></div> </div> </div> </div> </div>
-</template> <script setup>
+            :aria-label="`第 ${i} 题`"
+            :aria-current="i - 1 === store.currentIndex ? 'step' : undefined"
+            @click="goToQuestion(i - 1)"
+          >{{ i }}</button>
+        </div>
+        <button type="button" class="submit-exam" @click="confirmSubmit">交卷</button>
+      </div>
+    </div>
+
+    <div v-if="showLeaveWarning" class="exam-modal-overlay">
+      <div class="exam-modal" role="alertdialog" aria-modal="true" aria-labelledby="leave-title">
+        <svg class="modal-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19z"/><path d="M12 9v5M12 17v.1"/></svg>
+        <h3 id="leave-title" class="mag-serif">切屏警告</h3>
+        <p>你已离开考试页面 <strong>{{ store.leaveCount }}</strong> 次</p>
+        <p>累计 5 次将强制交卷，请专注答题。</p>
+        <button type="button" class="mag-primary" @click="showLeaveWarning = false">我知道了</button>
+      </div>
+    </div>
+
+    <div v-if="showSubmitConfirm" class="exam-modal-overlay">
+      <div class="exam-modal" role="dialog" aria-modal="true" aria-labelledby="submit-title">
+        <h3 id="submit-title" class="mag-serif">确认交卷？</h3>
+        <p>你还有 <strong>{{ store.unansweredCount }}</strong> 题未作答</p>
+        <p>未作答题目将按 0 分计算。</p>
+        <div class="modal-actions">
+          <button type="button" class="mag-secondary" @click="showSubmitConfirm = false">继续答题</button>
+          <button type="button" class="mag-primary" @click="submitExam">确认交卷</button>
+        </div>
+      </div>
+    </div>
+
+    <div v-if="showGradingLoading" class="exam-modal-overlay">
+      <div class="exam-modal" role="status" aria-live="polite">
+        <span class="grading-line"></span>
+        <h3 class="mag-serif">正在阅卷</h3>
+        <p>正在批改简答题，请稍候。</p>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
 import { ref, computed, onMounted, onUnmounted, inject } from 'vue'
 import { useRouter } from 'vue-router'
 import { useExamStore } from '../stores/exam.js'
@@ -83,7 +169,6 @@ const showSubmitConfirm = ref(false)
 const showGradingLoading = ref(false)
 const keyboardHeight = ref(0)
 
-// 倒计时心跳：到时自动交卷（只触发一次）
 let timerHandle = null
 let autoSubmitted = false
 function startTimer() {
@@ -97,7 +182,6 @@ function startTimer() {
   }, 1000)
 }
 
-// 题型标签
 const typeLabel = computed(() => {
   const t = store.currentQuestion?.type
   if (t === 'single') return '单选题'
@@ -107,18 +191,15 @@ const typeLabel = computed(() => {
   return '题目'
 })
 
-// 简答题输入
 function onTextInput() {
   textCount.value = textAnswer.value.length
   store.selectAnswer(store.currentIndex, textAnswer.value)
 }
 
-// 单选
 function selectOption(letter) {
   store.selectAnswer(store.currentIndex, letter)
 }
 
-// 多选
 function isMultipleSelected(letter) {
   const ans = store.userAnswers[store.currentIndex]
   if (!ans) return false
@@ -139,12 +220,10 @@ function toggleMultipleOption(letter) {
   store.selectAnswer(store.currentIndex, arr.join(''))
 }
 
-// 填空题
 function onFillInput() {
   store.selectAnswer(store.currentIndex, { ...fillAnswers.value })
 }
 
-// 导航
 function goToQuestion(index) {
   saveCurrentAnswer()
   store.goTo(index)
@@ -186,11 +265,10 @@ function loadCurrentAnswer() {
 }
 
 function navClass(index) {
-  if (index === store.currentIndex) return 'bg-gradient-to-br from-primary to-secondary text-white shadow-md'
+  if (index === store.currentIndex) return 'current'
   const ans = store.userAnswers[index]
   const hasAnswer = ans !== undefined && ans !== '' && ans !== null && (typeof ans !== 'object' || Object.keys(ans).length > 0)
-  if (hasAnswer) return 'bg-success/20 text-success border border-success/30'
-  return 'bg-gray-50 text-gray-500 border border-gray-200'
+  return hasAnswer ? 'answered' : 'unanswered'
 }
 
 function confirmSubmit() {
@@ -211,7 +289,6 @@ async function submitExam() {
   }
 }
 
-// ========== 输入法弹起保护 ==========
 function onInputFocus(e) {
   setTimeout(() => {
     e.target.scrollIntoView({ behavior: 'smooth', block: 'center' })
@@ -224,7 +301,6 @@ function onInputBlur() {
   }, 100)
 }
 
-// 使用 visualViewport API 检测键盘高度
 function onVisualViewportResize() {
   if (window.visualViewport) {
     const vh = window.visualViewport.height
@@ -238,7 +314,6 @@ function onVisualViewportResize() {
   }
 }
 
-// 触摸滑动切换题目
 const touchStartX = ref(0)
 const touchStartY = ref(0)
 const isSwiping = ref(false)
@@ -249,9 +324,7 @@ function onTouchStart(e) {
   isSwiping.value = true
 }
 
-function onTouchMove(e) {
-  if (!isSwiping.value) return
-}
+function onTouchMove() {}
 
 function onTouchEnd(e) {
   if (!isSwiping.value) return
@@ -284,32 +357,30 @@ function onVisibilityChange() {
 function onCopy(e) { e.preventDefault() }
 function onCut(e) { e.preventDefault() }
 function onKeyDown(e) {
-  // 禁用 Ctrl/Cmd + C/V/X/A/P/S
   if ((e.ctrlKey || e.metaKey) && ['c','v','x','a','p','s'].includes(e.key.toLowerCase())) {
     e.preventDefault()
   }
-  // 禁用 F12（开发者工具）
   if (e.key === 'F12') {
     e.preventDefault()
   }
 }
 
+function preventContextMenu(e) { e.preventDefault() }
+function preventBack() { history.pushState(null, null, document.URL) }
+
 onMounted(() => {
   loadCurrentAnswer()
   startTimer()
-
   document.addEventListener('visibilitychange', onVisibilityChange)
-  document.addEventListener('contextmenu', e => e.preventDefault())
+  document.addEventListener('contextmenu', preventContextMenu)
   document.addEventListener('copy', onCopy)
   document.addEventListener('cut', onCut)
   document.addEventListener('keydown', onKeyDown)
   history.pushState(null, null, document.URL)
-  window.addEventListener('popstate', () => history.pushState(null, null, document.URL))
-
+  window.addEventListener('popstate', preventBack)
   document.addEventListener('touchstart', onTouchStart, { passive: true })
   document.addEventListener('touchmove', onTouchMove, { passive: true })
   document.addEventListener('touchend', onTouchEnd, { passive: true })
-
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', onVisualViewportResize)
   }
@@ -318,9 +389,11 @@ onMounted(() => {
 onUnmounted(() => {
   if (timerHandle) clearInterval(timerHandle)
   document.removeEventListener('visibilitychange', onVisibilityChange)
+  document.removeEventListener('contextmenu', preventContextMenu)
   document.removeEventListener('copy', onCopy)
   document.removeEventListener('cut', onCut)
   document.removeEventListener('keydown', onKeyDown)
+  window.removeEventListener('popstate', preventBack)
   document.removeEventListener('touchstart', onTouchStart)
   document.removeEventListener('touchmove', onTouchMove)
   document.removeEventListener('touchend', onTouchEnd)
@@ -328,136 +401,96 @@ onUnmounted(() => {
     window.visualViewport.removeEventListener('resize', onVisualViewportResize)
   }
 })
-</script> <style scoped>
-/* 玻璃卡片 */
-.glass-card-exam {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.8);
-  position: relative;
-  overflow: hidden;
-}
-.glass-card-exam::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.6) 0%,
-    rgba(255, 255, 255, 0.2) 40%,
-    rgba(255, 255, 255, 0) 100%
-  );
-  border-radius: inherit;
-  pointer-events: none;
+</script>
+
+<style scoped>
+.exam-page { background: var(--mag-paper); }
+.exam-header { position: fixed; z-index: 50; top: 0; left: 0; right: 0; padding-top: env(safe-area-inset-top, 0px); background: var(--mag-ink); color: #fff; }
+.exam-header-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; max-width: 800px; min-height: 62px; margin: 0 auto; padding: 10px 20px; }
+.exam-heading { min-width: 0; }
+.exam-heading h1 { max-width: 200px; margin: 0; overflow: hidden; font-size: 13px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+.exam-heading > span { display: block; max-width: 225px; margin-top: 4px; overflow: hidden; color: #C9C4CF; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.exam-metrics { display: flex; align-items: center; gap: 14px; font-size: 11px; }
+.exam-metrics strong { font-size: 14px; }
+.exam-timer { display: flex; align-items: center; gap: 5px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.exam-timer svg { width: 16px; height: 16px; }
+.exam-timer.warning { color: #F0CB55; }
+.exam-timer.danger { color: #FF9BAA; }
+.exam-progress { height: 4px; background: #48444D; }
+.exam-progress > span { display: block; height: 100%; background: #F0CB55; transition: width .25s ease; }
+.exam-main { max-width: 800px; margin: 0 auto; padding: calc(82px + env(safe-area-inset-top, 0px)) 20px 106px; }
+.question-sheet { padding: 20px; border: 2px solid var(--mag-ink); background: #fff; }
+.question-meta { display: flex; align-items: center; gap: 9px; }
+.question-number { color: var(--mag-teal); font-family: 'Songti SC', 'SimSun', serif; font-size: 26px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.question-type,
+.question-score { padding: 4px 7px; border: 1px solid var(--mag-ink); font-size: 11px; font-weight: 750; }
+.question-pass { color: var(--mag-muted); font-size: 11px; font-weight: 650; white-space: nowrap; }
+.question-score { margin-left: auto; }
+.question-nav-top { display: flex; justify-content: space-between; margin: 14px 0 18px; padding-top: 12px; border-top: 1px solid var(--mag-line); }
+.question-nav-button { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 0 10px; border: 1px solid var(--mag-ink); border-radius: 0; background: transparent; color: var(--mag-ink); font-size: 12px; font-weight: 750; }
+.question-nav-button:disabled { opacity: .35; }
+.question-nav-button svg { width: 16px; height: 16px; }
+.question-nav-button.submit-last { background: #F0CB55; }
+.question-title { margin: 0 0 22px; font-size: 22px; line-height: 1.65; font-weight: 900; }
+.answer-options { display: grid; gap: 11px; }
+.answer-option { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px; padding: 11px 12px; border: 1px solid #8B8690; border-radius: 0; background: #fff; color: var(--mag-ink); text-align: left; transition: background .15s ease, border-color .15s ease; }
+.answer-option:hover { background: var(--mag-paper); border-color: var(--mag-ink); }
+.answer-option.selected { border: 2px solid var(--mag-ink); background: var(--mag-lavender); padding: 10px 11px; }
+.option-letter { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex-shrink: 0; border: 1px solid var(--mag-ink); border-radius: 50%; font-family: 'Songti SC', 'SimSun', serif; font-size: 16px; font-weight: 900; }
+.answer-option.selected .option-letter { background: var(--mag-ink); color: #fff; }
+.option-text { flex: 1; font-size: 14px; line-height: 1.7; }
+.option-check { width: 20px; height: 20px; flex-shrink: 0; color: var(--mag-violet); }
+.fill-answers { display: grid; gap: 14px; }
+.fill-answers label { display: grid; grid-template-columns: 70px 1fr; align-items: center; gap: 10px; font-size: 13px; font-weight: 750; }
+.fill-answers input { width: 100%; height: 44px; padding: 0 12px; border: 1px solid var(--mag-ink); border-radius: 0; background: var(--mag-paper); color: var(--mag-ink); font-size: 14px; }
+.essay-answer textarea { width: 100%; padding: 14px; resize: none; border: 1px solid var(--mag-ink); border-radius: 0; background: var(--mag-paper); color: var(--mag-ink); font-size: 14px; line-height: 1.8; }
+.essay-answer p { margin: 6px 0 0; color: var(--mag-muted); font-size: 11px; text-align: right; }
+.exam-state { padding: 52px 20px; border: 2px solid var(--mag-ink); background: #fff; text-align: center; }
+.exam-state p { margin: 14px 0; }
+.loading-line,
+.grading-line { display: block; width: 72px; height: 6px; margin: 0 auto; overflow: hidden; background: var(--mag-lavender); }
+.loading-line::after,
+.grading-line::after { content: ''; display: block; width: 32px; height: 100%; background: var(--mag-violet); animation: loading-slide 1s ease-in-out infinite alternate; }
+@keyframes loading-slide { from { transform: translateX(0); } to { transform: translateX(40px); } }
+
+.question-dock { position: fixed; z-index: 45; left: 0; right: 0; bottom: 0; padding-bottom: env(safe-area-inset-bottom, 0px); border-top: 2px solid var(--mag-ink); background: var(--mag-paper); }
+.question-dock-inner { display: flex; align-items: center; gap: 12px; max-width: 800px; margin: 0 auto; padding: 10px 20px; }
+.question-numbers { display: flex; flex: 1; gap: 7px; overflow-x: auto; padding: 2px 0; scrollbar-width: none; }
+.question-numbers::-webkit-scrollbar { display: none; }
+.question-numbers button { width: 38px; height: 38px; flex-shrink: 0; border: 1px solid #8B8690; border-radius: 50%; background: transparent; color: var(--mag-ink); font-size: 12px; font-weight: 750; }
+.question-numbers button.answered { border-color: #317454; color: #317454; }
+.question-numbers button.current { border-color: var(--mag-ink); background: var(--mag-ink); color: #fff; }
+.submit-exam { min-height: 42px; flex-shrink: 0; padding: 0 18px; border: 2px solid var(--mag-ink); border-radius: 0; background: #F0CB55; color: var(--mag-ink); font-size: 13px; font-weight: 850; }
+.exam-modal-overlay { position: fixed; z-index: 100; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(25,22,29,.62); }
+.exam-modal { width: 100%; max-width: 390px; padding: 24px; border: 2px solid var(--mag-ink); background: var(--mag-paper); box-shadow: 8px 8px 0 rgba(0,0,0,.28); text-align: center; }
+.exam-modal h3 { margin: 0 0 12px; font-size: 26px; }
+.exam-modal p { margin: 7px 0; font-size: 13px; line-height: 1.7; }
+.exam-modal > .mag-primary { width: 100%; margin-top: 18px; }
+.modal-symbol { width: 40px; height: 40px; margin-bottom: 12px; color: #8A365D; }
+.modal-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 20px; }
+
+@media (max-width: 380px) {
+  .exam-header-inner,
+  .question-dock-inner { padding-left: 16px; padding-right: 16px; }
+  .exam-main { padding-left: 16px; padding-right: 16px; }
+  .exam-heading h1 { max-width: 145px; }
+  .exam-metrics { gap: 9px; }
+  .question-sheet { padding: 16px; }
+  .question-title { font-size: 20px; }
+  .question-dock-inner { gap: 9px; }
+  .question-numbers button { width: 35px; height: 35px; }
+  .submit-exam { padding-left: 14px; padding-right: 14px; }
 }
 
-/* 选项卡片 */
-.option-glass {
-  position: relative;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.5);
-  border: 1px solid rgba(0, 0, 0, 0.08);
-}
-.option-glass:hover {
-  background: rgba(255, 255, 255, 0.7);
-  border-color: rgba(0, 0, 0, 0.15);
-}
-.option-glass::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.4) 0%,
-    rgba(255, 255, 255, 0) 60%
-  );
-  border-radius: inherit;
-  pointer-events: none;
-}
-
-/* 玻璃头部 */
-.glass-header {
-  background: rgba(42, 33, 64, 0.82);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-/* 玻璃导航 */
-.glass-nav {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-}
-
-/* 玻璃弹窗 */
-.glass-modal {
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(40px);
-  -webkit-backdrop-filter: blur(40px);
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
-}
-
-/* ========== 安全区域适配 ========== */
-.safe-area-top {
-  padding-top: env(safe-area-inset-top, 0px);
-}
-
-.pt-safe-top {
-  padding-top: max(0.75rem, env(safe-area-inset-top, 0px));
-}
-
-.pt-safe-header {
-  padding-top: calc(4rem + env(safe-area-inset-top, 0px));
-}
-
-.safe-area-bottom {
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
-
-.pb-safe-bottom {
-  padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
-}
-
-/* ========== 触摸目标大小（最小 44px） ========== */
-.touch-target {
-  min-height: 44px;
-  min-width: 44px;
-}
-
-/* ========== 手机端适配 ========== */
-@media (max-width: 480px) {
-  .glass-card-exam {
-    border-radius: 1.5rem;
-    padding: 1.25rem;
-  }
-  .glass-header {
-    padding-left: 1rem;
-    padding-right: 1rem;
-  }
-}
-
-/* ========== 横屏适配 ========== */
 @media (orientation: landscape) and (max-height: 500px) {
-  .glass-card-exam {
-    padding: 1rem;
-  }
-  .pt-safe-header {
-    padding-top: calc(3.5rem + env(safe-area-inset-top, 0px));
-  }
+  .exam-main { padding-top: calc(76px + env(safe-area-inset-top, 0px)); }
+  .question-sheet { padding: 16px; }
 }
 
-/* ========== 滚动条隐藏 ========== */
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
-}
-.scrollbar-hide {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+@media (prefers-reduced-motion: reduce) {
+  .exam-progress > span,
+  .answer-option { transition: none; }
+  .loading-line::after,
+  .grading-line::after { animation: none; }
 }
 </style>

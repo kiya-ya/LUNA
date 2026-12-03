@@ -130,6 +130,7 @@ node backend/server.js
 | 变量名 | 说明 | 默认值 |
 |--------|------|--------|
 | `SILICONFLOW_API_KEY` | SiliconFlow API 密钥（AI 生题/阅卷必需） | — |
+| `MODELSCOPE_API_KEY` | 魔塔 ModelScope API 密钥（课程图标自动生成） | — |
 | `PYTHON_PATH` | Python 可执行文件路径 | `python3` |
 | `NODE_ENV` | 运行环境 | `production` |
 
@@ -138,6 +139,10 @@ node backend/server.js
 1. 注册 [SiliconFlow](https://www.siliconflow.cn/) 账号
 2. 获取 API Key
 3. 在 `docker-compose.yml` 或环境变量中设置 `SILICONFLOW_API_KEY`
+
+### 配置魔塔课程图标生成
+
+设置 `MODELSCOPE_API_KEY` 环境变量，或将密钥保存为 `secrets/modelscope_api_key.txt`。在课程编辑表单中可上传 PNG/JPG/WebP/GIF 图标，也可填写视觉描述后使用魔塔自动生成。
 
 ---
 

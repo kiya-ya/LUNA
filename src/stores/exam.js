@@ -15,6 +15,10 @@ export const useExamStore = defineStore('exam', () => {
   const examResult = ref(null)
   const examId = ref(1)
   const examName = ref('')
+  const chapterId = ref(null)
+  const chapterTitle = ref('')
+  const packageName = ref('')
+  const passScore = ref(60)
   const startTime = ref(null)
   const deviceId = ref('') // 设备指纹
 
@@ -89,6 +93,10 @@ export const useExamStore = defineStore('exam', () => {
         timeLeft.value = timeLimitMin.value * 60
         examId.value = data.data.exam_id || 1
         examName.value = data.data.exam_name || ''
+        chapterId.value = data.data.chapter_id || null
+        chapterTitle.value = data.data.chapter_title || ''
+        packageName.value = data.data.package_name || ''
+        passScore.value = data.data.pass_score || 60
         currentIndex.value = 0
         userAnswers.value = {}
         startTime.value = new Date().toISOString()
@@ -305,7 +313,7 @@ export const useExamStore = defineStore('exam', () => {
 
   return {
     userName, userPhone, currentIndex, timeLeft, timeLimitMin, leaveCount, isSubmitted,
-    isLoading, loadError, examResult, examId, examName, startTime, deviceId,
+    isLoading, loadError, examResult, examId, examName, chapterId, chapterTitle, packageName, passScore, startTime, deviceId,
     questions, userAnswers,
     totalQuestions, currentQuestion, isFirst, isLast, answeredCount, unansweredCount,
     timerText, timerClass, isWarning, isDanger,
