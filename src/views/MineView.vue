@@ -23,11 +23,14 @@
     <div class="learning-stats"><div><strong>{{ completedCount }} 门</strong><small>完成课程</small></div><div><strong>{{ results?.length || 0 }} 次</strong><small>考试记录</small></div><div><strong>{{ activatedCount }} 项</strong><small>已激活资质</small></div></div>
     <div v-if="results === null" class="portal-empty">正在读取成绩…</div>
     <div v-else-if="!results.length" class="portal-empty">完成考试后，成绩会显示在这里。</div>
-    <div v-else class="result-list">
-      <button v-for="result in results" :key="result.id" type="button" class="result-row" @click="showQueryDetail(result)">
-        <span><strong>{{ result.exam_name || '未知试卷' }}</strong><small>{{ formatTime(result.created_at) }}</small></span><span class="result-score" :class="result.percentage >= 60 ? 'passed' : 'failed'">{{ result.percentage }} 分</span><span class="result-arrow">→</span>
-      </button>
-    </div>
+    <template v-else>
+      <div class="result-list">
+        <button v-for="result in visibleResults" :key="result.id" type="button" class="result-row" @click="showQueryDetail(result)">
+          <span><strong>{{ result.exam_name || '未知试卷' }}</strong><small>{{ formatTime(result.created_at) }}</small></span><span class="result-score" :class="result.percentage >= 60 ? 'passed' : 'failed'">{{ result.percentage }} 分</span><span class="result-arrow">→</span>
+        </button>
+      </div>
+      <button v-if="results.length > 3" type="button" class="result-toggle" :aria-expanded="showAllResults" @click="showAllResults = !showAllResults">{{ showAllResults ? '收起考试记录' : `展开其余 ${results.length - 3} 次考试` }}<svg viewBox="0 0 24 24" :class="{ open: showAllResults }"><path d="m6 9 6 6 6-6"/></svg></button>
+    </template>
 
     <section class="portal-section" aria-labelledby="binding-title"><div class="portal-section-head"><h2 id="binding-title">我的绑定</h2><small>{{ trainerActivated ? '培训师资质已激活' : '资质激活后开放' }}</small></div></section>
     <div class="binding-preview"><div><strong>培训师带教与名额</strong><p>{{ trainerActivated ? '进入绑定工作台，查看妹妹、名额与奖励。' : '完成培训师资质后，在这里查看妹妹、名额与奖励。' }}</p></div><button type="button" class="portal-secondary" :disabled="!trainerActivated" @click="goBinding">{{ trainerActivated ? '进入 →' : '未激活' }}</button></div>
@@ -86,9 +89,12 @@ const queryDetailResult = ref(null)
 const loading = ref(true)
 const showHelp = ref(false)
 const showContact = ref(false)
+const accountRole = ref('')
+const showAllResults = ref(false)
+const visibleResults = computed(() => showAllResults.value ? (results.value || []) : (results.value || []).slice(0, 3))
 const completedCount = computed(() => applyPackages.value.reduce((sum, pkg) => sum + (pkg.completed || 0), 0))
 const activatedCount = computed(() => applyPackages.value.filter(pkg => pkg.app?.status === 'approved').length)
-const trainerActivated = computed(() => applyPackages.value.some(pkg => pkg.key === 'trainer' && pkg.app?.status === 'approved'))
+const trainerActivated = computed(() => accountRole.value === 'trainer' || applyPackages.value.some(pkg => pkg.key === 'trainer' && pkg.app?.status === 'approved'))
 
 async function loadAll() {
   loading.value = true
@@ -151,6 +157,7 @@ function logout() {
 onMounted(() => {
   let name = store.userName
   let id = store.userPhone
+  try { accountRole.value = JSON.parse(localStorage.getItem('learn_user') || 'null')?.role || '' } catch (error) { accountRole.value = '' }
   if (route.query.uid) {
     id = String(route.query.uid)
     if (route.query.nickname) name = String(route.query.nickname)
@@ -217,4 +224,13 @@ onMounted(() => {
 .contact-tip { color: var(--portal-muted); font-size: 12px; }
 .passed { color: #20543d; }
 .failed { color: #b54a42; }
+.result-toggle { display: flex; min-height: 44px; margin: -8px auto 14px; padding: 0 14px; border: 1px solid var(--portal-border); border-radius: 11px; background: var(--portal-surface); color: var(--portal-primary); align-items: center; gap: 7px; font-size: 11px; font-weight: 800; }
+.result-toggle:hover { border-color: #d6c3a5; background: #fffaf0; }
+.result-toggle svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; transition: transform .2s; }
+.result-toggle svg.open { transform: rotate(180deg); }
+@media (min-width: 900px) {
+  .qualification-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 24px; }
+  .result-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 24px; }
+  .result-row:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
+}
 </style>

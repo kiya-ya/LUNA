@@ -35,7 +35,7 @@ function open(key) {
 </script>
 
 <style scoped>
-.bottom-nav { position: fixed; bottom: 0; left: 50%; right: auto; z-index: 88; display: grid; grid-template-columns: repeat(5, 1fr); width: min(100%, 760px); padding: 7px 8px calc(7px + env(safe-area-inset-bottom)); border-top: 1px solid var(--portal-border); background: rgba(255,250,242,.96); box-shadow: 0 -8px 24px rgba(60,42,26,.07); transform: translateX(-50%); }
+.bottom-nav { position: fixed; bottom: 0; left: 50%; right: auto; z-index: 88; display: grid; grid-template-columns: repeat(5, 1fr); width: min(100%, 1080px); padding: 7px 8px calc(7px + env(safe-area-inset-bottom)); border-top: 1px solid var(--portal-border); background: rgba(255,250,242,.96); box-shadow: 0 -8px 24px rgba(60,42,26,.07); transform: translateX(-50%); }
 .nav-slider { position: absolute; top: 7px; left: 8px; width: calc((100% - 16px) / 5); height: 53px; border: 1px solid rgba(232,169,60,.2); border-radius: 12px; background: rgba(238,215,178,.65); box-shadow: 0 4px 12px rgba(139,78,36,.07); pointer-events: none; transform: translateX(calc(var(--active-index) * 100%)); transition: transform .32s cubic-bezier(.2,.75,.2,1); }
 .bnav-item { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 53px; padding: 5px 2px; border: 0; border-radius: 12px; background: transparent; color: var(--portal-muted); cursor: pointer; font-size: 11px; font-weight: 600; transition: color .18s ease, transform .18s ease; }
 .bnav-item:active { transform: scale(.94); }
@@ -43,5 +43,10 @@ function open(key) {
 .bnav-item.active { color: var(--portal-primary); font-weight: 800; }
 .bnav-item.active svg { transform: translateY(-2px); stroke-width: 2.3; }
 .bnav-item:focus-visible { outline: 3px solid rgba(232,169,60,.5); outline-offset: 2px; }
+@media (min-width: 1440px) {
+  .bottom-nav { top: 50%; bottom: auto; left: max(20px,calc(50% - 720px)); display: flex; width: 150px; padding: 8px; border: 1px solid var(--portal-border); border-radius: 18px; flex-direction: column; gap: 4px; transform: translateY(-50%); }
+  .nav-slider { top: 8px; left: 8px; width: calc(100% - 16px); height: 53px; transform: translateY(calc(var(--active-index) * 61px)); }
+  .bnav-item { min-height: 57px; }
+}
 @media (prefers-reduced-motion: reduce) { .nav-slider, .bnav-item, .bnav-item svg { transition: none; } }
 </style>

@@ -268,5 +268,10 @@ onUnmounted(() => { if (clockTimer) clearInterval(clockTimer) })
 .result-arrow { color: var(--portal-muted); }
 .passed { color: #20543d; }
 .failed { color: #b54a42; }
+@media (min-width: 900px) {
+  .qualification-exam { display: grid; grid-template-columns: 260px minmax(0,1fr); }
+  .qualification-exam > img { height: 100%; min-height: 220px; }
+  .qualification-exam-body { align-self: center; }
+}
 @media (max-width: 380px) { .chapter-step { grid-template-columns: 30px minmax(0,1fr); } .chapter-action { grid-column: 2; justify-self: start; } }
 </style>

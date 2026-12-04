@@ -254,14 +254,21 @@ onUnmounted(() => {
 .course-group-head h3 { margin: 0; font-size: 15px; }
 .course-group-head span { color: var(--portal-muted); font-size: 11px; }
 .portal-course-row.lead { background: #fffaf0; }
-.chapter-directory { display: grid; gap: 18px; }
-.chapter-block { padding: 18px; border: 1px solid var(--portal-border); border-radius: 16px; background: var(--portal-surface); }
+.chapter-directory { display: grid; grid-template-columns: minmax(0,1fr); gap: 18px; }
+.chapter-block { min-width: 0; padding: 18px; border: 1px solid var(--portal-border); border-radius: 16px; background: var(--portal-surface); }
 .chapter-block.passed { border-color: #b9d4c4; }
 .chapter-block.locked { background: #f0ebe2; color: var(--portal-muted); }
-.chapter-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.chapter-head { display: flex; min-width: 0; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+.chapter-head > div { min-width: 0; flex: 1 1 190px; }
 .chapter-head span { color: var(--portal-primary); font-size: 10px; font-weight: 800; }
-.chapter-head h3 { margin: 5px 0 0; font-size: 19px; line-height: 1.45; }
+.chapter-head h3 { margin: 5px 0 0; overflow-wrap: anywhere; font-size: 19px; line-height: 1.45; }
 .chapter-head p { margin: 6px 0 0; color: var(--portal-muted); font-size: 11px; line-height: 1.6; }
+.chapter-head > strong { max-width: 100%; white-space: normal; }
+.chapter-exam-action { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+@media (min-width: 900px) {
+  .chapter-directory { grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; }
+  .course-group .portal-panel { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 24px; }
+}
 .chapter-head > strong { flex-shrink: 0; padding: 5px 8px; border-radius: 9px; background: var(--portal-soft); color: var(--portal-primary); font-size: 10px; }
 .chapter-course-art { display: flex; width: 48px; height: 48px; flex-shrink: 0; overflow: hidden; border-radius: 11px; background: var(--portal-soft); color: var(--portal-primary); align-items: center; justify-content: center; }
 .chapter-course-art img { width: 100%; height: 100%; object-fit: cover; }

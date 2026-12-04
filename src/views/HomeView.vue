@@ -123,19 +123,18 @@ async function load() {
 onMounted(() => {
   let name = store.userName
   let id = store.userPhone
+  let saved = null
+  try { saved = JSON.parse(localStorage.getItem('learn_user') || 'null') } catch (error) { saved = null }
+  let role = saved?.role || ''
   if (route.query.uid) {
     id = String(route.query.uid)
     if (route.query.nickname) name = String(route.query.nickname)
+    if (saved?.uid !== id) role = ''
   }
-  if (!id) {
-    try {
-      const saved = JSON.parse(localStorage.getItem('learn_user') || 'null')
-      if (saved?.uid) { name = saved.name; id = saved.uid }
-    } catch (error) { /* 使用现有登录入口兜底 */ }
-  }
+  if (!id && saved?.uid) { name = saved.name; id = saved.uid }
   if (!id) { router.push('/'); return }
   store.setUserInfo(name, id)
-  localStorage.setItem('learn_user', JSON.stringify({ name, uid: id }))
+  if (route.query.uid) localStorage.setItem('learn_user', JSON.stringify({ name, uid: id, role }))
   userName.value = name
   uid.value = id
   load()
@@ -161,5 +160,10 @@ onMounted(() => {
 .home-directory-icon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .home-directory b { font-size: 15px; }
 .home-directory small { color: var(--portal-muted); font-size: 10px; line-height: 1.5; }
+@media (min-width: 900px) {
+  .home-page .portal-heading { padding-top: 28px; }
+  .home-page .home-directory button { min-height: 150px; }
+  .home-page .portal-panel { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 24px; }
+}
 @media (max-width: 380px) { .home-resume-value { font-size: 10px; } .home-directory { gap: 7px; } }
 </style>
