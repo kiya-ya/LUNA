@@ -89,13 +89,13 @@
         </article>
 
         <section class="course-social" aria-label="课程互动">
-          <button type="button" class="act-btn" :class="{ on: social.my_value === 1 }" @click="toggleLike(1)" aria-label="点赞">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3z"/><path d="M7 10l4-7a2 2 0 0 1 2 2v4h6.5a2 2 0 0 1 2 2.4l-1.5 7a2 2 0 0 1-2 1.6H7z"/></svg>
-            <span>{{ social.likes }}</span>
+          <button type="button" class="act-btn like-act-btn" :class="{ on: social.my_value === 1 }" :disabled="socialPending" @click="toggleLike(1)" :aria-pressed="social.my_value === 1" :aria-label="social.my_value === 1 ? '取消点赞' : '点赞'">
+            <span class="like-icon"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg><span v-if="likeBurst" :key="likeBurst" class="like-burst" aria-hidden="true"><i v-for="n in 6" :key="n" :style="{ '--x': `${Math.cos((n - 1) * Math.PI / 3) * 36}px`, '--y': `${Math.sin((n - 1) * Math.PI / 3) * 36}px` }"></i></span></span>
+            <RollingNumber :value="social.likes" />
           </button>
-          <button type="button" class="act-btn" :class="{ on: social.my_value === -1 }" @click="toggleLike(-1)" aria-label="点踩">
+          <button type="button" class="act-btn" :class="{ on: social.my_value === -1 }" :disabled="socialPending" @click="toggleLike(-1)" :aria-pressed="social.my_value === -1" :aria-label="social.my_value === -1 ? '取消点踩' : '点踩'">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="dislike-icon"><path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3z"/><path d="M7 10l4-7a2 2 0 0 1 2 2v4h6.5a2 2 0 0 1 2 2.4l-1.5 7a2 2 0 0 1-2 1.6H7z"/></svg>
-            <span>{{ social.dislikes }}</span>
+            <RollingNumber :value="social.dislikes" />
           </button>
           <button type="button" class="act-btn" :class="{ on: showComments }" @click="showComments = !showComments" aria-label="评论">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg>
@@ -160,6 +160,7 @@ import { ref, computed, onMounted, onUnmounted, inject } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { MessageCircleIcon, BookOpenIcon, VideoIcon, CheckCircleIcon } from 'naive-icons-vue'
 import BottomNav from '../components/BottomNav.vue'
+import RollingNumber from '../components/RollingNumber.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -195,6 +196,8 @@ const social = ref({ likes: 0, dislikes: 0, my_value: 0, comments: [], comment_c
 const showComments = ref(false)
 const commentInput = ref('')
 const commentSending = ref(false)
+const socialPending = ref(false)
+const likeBurst = ref(0)
 
 const videoRef = ref(null)
 const playerRef = ref(null)
@@ -318,6 +321,17 @@ async function loadSocial() {
 }
 
 async function toggleLike(v) {
+  if (socialPending.value) return
+  const before = { ...social.value }
+  const nextValue = social.value.my_value === v ? 0 : v
+  const optimistic = { ...social.value, my_value: nextValue }
+  if (social.value.my_value === 1) optimistic.likes--
+  if (social.value.my_value === -1) optimistic.dislikes--
+  if (nextValue === 1) optimistic.likes++
+  if (nextValue === -1) optimistic.dislikes++
+  social.value = optimistic
+  if (nextValue === 1) likeBurst.value++
+  socialPending.value = true
   try {
     const res = await fetch('/api/learn/like', {
       method: 'POST',
@@ -325,9 +339,19 @@ async function toggleLike(v) {
       body: JSON.stringify({ uid: uid.value, course_id: courseId, value: v })
     })
     const data = await res.json()
-    if (data.success) social.value = data.data
+    if (!res.ok || !data.success) {
+      social.value = before
+      likeBurst.value = 0
+      showToast(data.error || '操作未保存，请稍后重试', 'error')
+      return
+    }
+    social.value = data.data
   } catch (e) {
-    showToast('网络错误', 'error')
+    social.value = before
+    likeBurst.value = 0
+    showToast('网络错误，操作未保存', 'error')
+  } finally {
+    socialPending.value = false
   }
 }
 
@@ -583,6 +607,15 @@ onUnmounted(() => {
 .act-btn svg { width: 22px; height: 22px; }
 .act-btn:hover,
 .act-btn.on { color: var(--mag-violet); }
+.act-btn:disabled { opacity: .55; cursor: wait; }
+.like-act-btn.on { color: #b54a42; }
+.like-icon { position: relative; display: inline-flex; width: 22px; height: 22px; align-items: center; justify-content: center; }
+.like-icon svg { fill: transparent; }
+.like-act-btn.on .like-icon svg { fill: currentColor; animation: like-heart-in .32s cubic-bezier(.16,1,.3,1); }
+.like-burst { position: absolute; inset: 0; pointer-events: none; }
+.like-burst i { position: absolute; top: 8px; left: 8px; width: 5px; height: 5px; border-radius: 50%; background: #e8a93c; animation: like-particle .48s cubic-bezier(.16,1,.3,1) both; }
+@keyframes like-heart-in { 0% { transform: scale(.65); } 65% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes like-particle { from { opacity: 1; transform: translate(0,0) scale(.65); } to { opacity: 0; transform: translate(var(--x),var(--y)) scale(0); } }
 .dislike-icon { transform: scaleY(-1); }
 
 .comments-section { margin-bottom: 24px; padding: 20px 0; border-top: 1px solid var(--mag-line); background: transparent; }
@@ -666,5 +699,6 @@ onUnmounted(() => {
 
 @media (prefers-reduced-motion: reduce) {
   .mag-track > span { transition: none; }
+  .like-burst { display: none; }
 }
 </style>
