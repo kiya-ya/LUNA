@@ -18,3 +18,4 @@ services:
       - SILICONFLOW_API_KEY=${SILICONFLOW_API_KEY:-}
       - MODELSCOPE_API_KEY=${MODELSCOPE_API_KEY:-}
       - PYTHON_PATH=/usr/bin/python3
+      - TRAINER_INTERNAL_URL=http://host.docker.internal:5000

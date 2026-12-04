@@ -8,11 +8,13 @@ import PackageLearn from '../views/PackageLearn.vue'
 import PackageLearnMagazine from '../views/PackageLearnMagazine.vue'
 import MineView from '../views/MineView.vue'
 import ExamCenter from '../views/ExamCenter.vue'
+import HomeView from '../views/HomeView.vue'
 
 const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: '/', name: 'entry', component: EntryView },
+    { path: '/home', name: 'home', component: HomeView },
     { path: '/learn', name: 'learn', component: PackageLearnMagazine },
     { path: '/learn/package/:key', name: 'package-learn', component: PackageLearnMagazine },
     { path: '/learn/manual', name: 'manual-learn', component: PackageLearn },
@@ -21,7 +23,7 @@ const router = createRouter({
     { path: '/learn/magazine/package/:key', name: 'magazine-package-learn', component: PackageLearnMagazine },
     { path: '/learn/course/:id', name: 'course-learn', component: CourseLearn },
     { path: '/query', redirect: to => ({ path: '/mine', query: to.query }) },
-    { path: '/mine', name: 'mine', component: MineView, beforeEnter: () => { location.href = 'http://192.168.100.117:5000/portal-v2#mine' } },
+    { path: '/mine', name: 'mine', component: MineView },
     { path: '/exam-center', name: 'exam-center', component: ExamCenter },
     { path: '/exam', name: 'exam', component: ExamView },
     { path: '/result', name: 'result', component: ResultView },

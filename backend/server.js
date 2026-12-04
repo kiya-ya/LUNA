@@ -2100,6 +2100,22 @@ const server = http.createServer((req, res) => {
 
   // ===== 课程学习模块 API =====
 
+  if (pathname === '/api/learn/banners' && req.method === 'GET') {
+    const trainerBase = process.env.TRAINER_INTERNAL_URL || 'http://127.0.0.1:5000';
+    fetch(`${trainerBase}/api/portal/banners`, { signal: AbortSignal.timeout(4000) })
+      .then(response => response.json())
+      .then(data => {
+        if (!data.ok || !Array.isArray(data.items)) throw new Error(data.msg || '海报读取失败');
+        res.writeHead(200);
+        res.end(JSON.stringify({ success: true, data: { items: data.items } }));
+      })
+      .catch(error => {
+        res.writeHead(502);
+        res.end(JSON.stringify({ success: false, error: `海报读取失败：${error.message}` }));
+      });
+    return;
+  }
+
   // 学习首页数据：两个课包 + 进度 + 考试状态 + 成绩记录
   if (pathname === '/api/learn/home' && req.method === 'GET') {
     const uid = query.uid || '';

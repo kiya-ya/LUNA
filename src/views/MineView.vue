@@ -1,265 +1,169 @@
 <template>
-  <div class="min-h-screen bg-white relative" @click="menuOpen = false">
-    <!-- 顶部栏 -->
-    <!-- 右上角悬浮三横线（hero 已有账号信息，不再重复顶栏） -->
-    <div class="absolute top-3 right-4 z-20">
-      <button @click.stop="menuOpen = !menuOpen" class="p-2 flex flex-col gap-[5px]" aria-label="菜单">
-        <i class="block w-[22px] h-[2px] rounded bg-white"></i>
-        <i class="block w-[22px] h-[2px] rounded bg-white"></i>
-        <i class="block w-[22px] h-[2px] rounded bg-white"></i>
+  <div class="portal-page mine-page">
+    <AppHeader />
+    <section class="mine-profile">
+      <div class="mine-profile-user"><img src="/logo.png" alt="点点开黑头像"><div><h1>{{ userName || '同学' }}</h1><p>UID {{ uid }} · 个人成长档案</p></div></div>
+    </section>
+
+    <section class="portal-section" aria-labelledby="qualification-title"><div class="portal-section-head"><h2 id="qualification-title">资质进度</h2><small>每一步都有明确下一步</small></div></section>
+    <div v-if="loading" class="portal-empty">正在读取资质与课程状态…</div>
+    <div v-else class="qualification-list">
+      <article v-for="pkg in applyPackages" :key="pkg.key" class="qualification-item">
+        <div class="qualification-head"><strong>{{ pkg.name }}</strong><button type="button" :disabled="!pkg.canApply" :class="{ 'can-apply': pkg.canApply }" @click="applyFor(pkg)">{{ pkg.btnText }}</button></div>
+        <div class="mini-steps">
+          <span v-for="(step, index) in pkg.steps" :key="step.label" class="mini-step" :class="{ done: step.done, active: step.active }"><i><CheckCircleIcon v-if="step.done" :size="13" aria-hidden="true" /><template v-else>{{ index + 1 }}</template></i>{{ step.label }}</span>
+        </div>
+        <p v-if="pkg.app?.status === 'rejected'" class="qualification-note rejected">已驳回：{{ pkg.app.reason || '未填写原因' }}，可重新申请。</p>
+        <p v-else-if="pkg.app?.status === 'pending'" class="qualification-note">申请已提交（{{ pkg.app.created_at }}），等待管理员审核。</p>
+      </article>
+      <div v-if="!applyPackages.length" class="qualification-empty">暂未配置资质课包。</div>
+    </div>
+
+    <section class="portal-section" aria-labelledby="learning-record-title"><div class="portal-section-head"><h2 id="learning-record-title">学习记录</h2><small>根据当前账号数据汇总</small></div></section>
+    <div class="learning-stats"><div><strong>{{ completedCount }} 门</strong><small>完成课程</small></div><div><strong>{{ results?.length || 0 }} 次</strong><small>考试记录</small></div><div><strong>{{ activatedCount }} 项</strong><small>已激活资质</small></div></div>
+    <div v-if="results === null" class="portal-empty">正在读取成绩…</div>
+    <div v-else-if="!results.length" class="portal-empty">完成考试后，成绩会显示在这里。</div>
+    <div v-else class="result-list">
+      <button v-for="result in results" :key="result.id" type="button" class="result-row" @click="showQueryDetail(result)">
+        <span><strong>{{ result.exam_name || '未知试卷' }}</strong><small>{{ formatTime(result.created_at) }}</small></span><span class="result-score" :class="result.percentage >= 60 ? 'passed' : 'failed'">{{ result.percentage }} 分</span><span class="result-arrow">→</span>
       </button>
-      <div v-if="menuOpen" class="absolute right-0 top-full mt-1.5 z-50 bg-[#fffaf2] rounded-2xl shadow-xl border border-white/80 p-2.5 flex flex-col gap-2 min-w-[140px]">
-        <button @click="menuOpen = false; router.push('/learn')" class="px-4 py-2.5 text-sm font-bold text-accent bg-white/70 hover:bg-white rounded-xl transition-all">学习中心</button>
-        <button @click="menuOpen = false; logout()" class="px-4 py-2.5 text-sm font-bold text-white bg-red-600 hover:bg-red-700 rounded-xl transition-all">切换账号</button>
-      </div>
     </div>
 
-    <!-- 顶部粉橙账号区 -->
-    <div class="mine-hero relative z-10">
-      <div class="max-w-3xl mx-auto px-4 pt-8 pb-14 flex items-center gap-3">
-        <img src="/logo.png" alt="头像" class="w-14 h-14 rounded-2xl shadow-lg border-2 border-white/60">
-        <div class="flex-1 min-w-0">
-          <p class="font-extrabold text-white text-lg drop-shadow">{{ userName || '未填写昵称' }}</p>
-          <p class="text-xs text-white/75 mt-0.5">UID: {{ uid }}</p>
+    <section class="portal-section" aria-labelledby="binding-title"><div class="portal-section-head"><h2 id="binding-title">我的绑定</h2><small>{{ trainerActivated ? '培训师资质已激活' : '资质激活后开放' }}</small></div></section>
+    <div class="binding-preview"><div><strong>培训师带教与名额</strong><p>{{ trainerActivated ? '进入绑定工作台，查看妹妹、名额与奖励。' : '完成培训师资质后，在这里查看妹妹、名额与奖励。' }}</p></div><button type="button" class="portal-secondary" :disabled="!trainerActivated" @click="goBinding">{{ trainerActivated ? '进入 →' : '未激活' }}</button></div>
+
+    <section class="portal-section" aria-labelledby="service-title"><div class="portal-section-head"><h2 id="service-title">账号与服务</h2><small>规则、支持与账号</small></div></section>
+    <div class="service-menu"><button type="button" @click="showHelp = true"><span><BookOpenIcon :size="19" aria-hidden="true" />平台规则与帮助</span><span>→</span></button><button type="button" @click="showContact = true"><span><UserIcon :size="19" aria-hidden="true" />联系管理员</span><span>→</span></button></div>
+    <div class="service-menu"><button type="button" class="account-danger" @click="logout"><span><LogoutIcon :size="19" aria-hidden="true" />退出登录</span><span>→</span></button></div>
+
+    <Teleport to="body">
+      <Transition name="portal-fade">
+        <div v-if="showHelp" class="portal-modal-mask" @click.self="showHelp = false">
+          <section class="portal-modal" role="dialog" aria-modal="true" aria-labelledby="mine-help-title">
+            <button type="button" class="portal-modal-close" aria-label="关闭帮助" @click="showHelp = false"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+            <h2 id="mine-help-title">平台规则与帮助</h2>
+            <div class="help-copy"><p><strong>学习与考试</strong>必修课达到学习要求后解锁考试；培训师课包按章节逐一完成。</p><p><strong>资质申请</strong>考试通过后可提交申请，审核进度会在本页实时显示。</p><p><strong>成绩复盘</strong>点击任意成绩记录，可以查看得分、正确答案与解析。</p></div>
+          </section>
         </div>
-        
-      </div>
-    </div>
-
-    <!-- 下方白底功能区 -->
-    <main class="mine-body max-w-3xl mx-auto px-4 relative z-10 pb-24">
-
-      <!-- 我的资质进度（学习 → 考试 → 申请 → 激活） -->
-      <div class="glass-card p-5 mb-4 -mt-10">
-        <h3 class="text-base font-extrabold text-gray-900 mb-1">我的资质进度</h3>
-        <p class="text-xs text-gray-400 mb-4">学习 → 考试 → 申请 → 激活，四步走完即获得资质</p>
-        <div v-for="pkg in applyPackages" :key="pkg.key" class="py-3 border-t first:border-0 border-gray-100">
-          <div class="flex items-center justify-between gap-3 mb-2.5">
-            <p class="font-bold text-gray-800 text-sm">{{ pkg.name }}</p>
-            <button
-              class="h-9 px-4 rounded-xl font-bold text-xs shrink-0 transition-all"
-              :disabled="!pkg.canApply"
-              :class="pkg.canApply ? 'bg-gradient-to-r from-primary to-secondary text-white shadow' : 'bg-gray-100 text-gray-400'"
-              @click="applyFor(pkg)"
-            >{{ pkg.btnText }}</button>
-          </div>
-          <div class="flex items-center">
-            <template v-for="(step, i) in pkg.steps" :key="i">
-              <div class="flex flex-col items-center gap-1 shrink-0">
-                <div class="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-extrabold"
-                  :class="step.done ? 'bg-success text-white' : step.active ? 'bg-primary text-white' : 'bg-gray-200 text-gray-400'">
-                  {{ step.done ? '✓' : i + 1 }}
-                </div>
-                <span class="text-[10px] font-bold" :class="step.done ? 'text-success' : step.active ? 'text-primary' : 'text-gray-400'">{{ step.label }}</span>
-              </div>
-              <div v-if="i < pkg.steps.length - 1" class="flex-1 h-0.5 mx-1 rounded"
-                :class="step.done ? 'bg-success/60' : 'bg-gray-200'"></div>
-            </template>
-          </div>
-          <p v-if="pkg.app && pkg.app.status === 'rejected'" class="text-xs text-danger mt-2">已驳回：{{ pkg.app.reason || '未填写原因' }}（可重新申请）</p>
-          <p v-else-if="pkg.app && pkg.app.status === 'pending'" class="text-xs text-primary mt-2">申请已提交（{{ pkg.app.created_at }}），等待管理员审核</p>
+      </Transition>
+    </Teleport>
+    <Teleport to="body">
+      <Transition name="portal-fade">
+        <div v-if="showContact" class="portal-modal-mask" @click.self="showContact = false">
+          <section class="portal-modal" role="dialog" aria-modal="true" aria-labelledby="contact-title">
+            <button type="button" class="portal-modal-close" aria-label="关闭联系方式" @click="showContact = false"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+            <h2 id="contact-title">联系管理员</h2><p class="contact-tip">请带上你的 UID 和问题截图。</p>
+            <div class="portal-qr"><figure><img src="/wutong.png" alt="梧桐联系二维码"><figcaption>联系梧桐</figcaption></figure><figure><img src="/ludeng.png" alt="卢登联系二维码"><figcaption>联系卢登</figcaption></figure></div>
+            <p class="portal-design-credit">design by Ludeng</p>
+          </section>
         </div>
-      </div>
+      </Transition>
+    </Teleport>
 
-      <!-- 我的成绩 -->
-      <div class="glass-card p-5 mb-4">
-        <h3 class="text-base font-extrabold text-gray-900 mb-3">我的成绩</h3>
-        <div v-if="results === null" class="text-center text-gray-400 py-6 text-sm">加载中…</div>
-        <div v-else-if="results.length === 0" class="text-center text-gray-400 py-6 text-sm font-bold">暂无考试记录</div>
-        <div v-else class="space-y-2.5">
-          <div v-for="r in results" :key="r.id" class="flex items-center justify-between p-3.5 rounded-2xl bg-gray-50 border border-gray-100 cursor-pointer hover:shadow-md transition-all" @click="showQueryDetail(r)">
-            <div>
-              <p class="font-bold text-gray-800 text-sm">{{ r.exam_name || '未知试卷' }}</p>
-              <p class="text-xs text-gray-400 mt-0.5">{{ formatTime(r.created_at) }}</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="text-sm font-extrabold" :class="r.percentage >= 60 ? 'text-success' : 'text-danger'">{{ r.percentage }}分</span>
-              <span class="text-xs font-bold px-2 py-1 rounded-full" :class="r.percentage >= 60 ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'">{{ r.percentage >= 60 ? '及格' : '未及格' }}</span>
-            </div>
-          </div>
-          <p class="text-xs text-gray-400 text-center pt-1">点击记录可查看每题明细</p>
-        </div>
-      </div>
-
-      <!-- 账号操作 -->
-      <div class="glass-card p-5">
-        <h3 class="text-base font-extrabold text-gray-900 mb-3">更多功能</h3>
-        <button @click="logout" class="w-full h-11 bg-red-600 text-white font-bold rounded-2xl hover:bg-red-700 transition-all">退出登录</button>
-      </div>
-    </main>
-
-    <!-- 答题明细弹窗 -->
-    <Transition name="fade-scale">
-      <div v-if="queryDetailResult" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[70] flex items-center justify-center p-4" @click.self="queryDetailResult = null">
-        <div class="bg-white rounded-3xl p-6 max-w-2xl w-full max-h-[85vh] overflow-y-auto shadow-2xl">
-          <div class="flex items-center justify-between mb-5">
-            <h3 class="text-lg font-bold text-gray-900">答题明细</h3>
-            <button @click="queryDetailResult = null" class="w-9 h-9 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors">×</button>
-          </div>
-          <div class="mb-5 p-4 bg-gradient-to-r from-primary/5 to-secondary/5 rounded-2xl border border-primary/10">
-            <div class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-              <span><span class="text-gray-500">试卷：</span><span class="font-bold text-gray-900">{{ queryDetailResult.exam_name || '未知试卷' }}</span></span>
-              <span><span class="text-gray-500">总分：</span><span class="font-bold" :class="queryDetailResult.percentage >= 60 ? 'text-success' : 'text-danger'">{{ queryDetailResult.total_score }} / {{ queryDetailResult.max_score }}</span></span>
-              <span><span class="text-gray-500">正确率：</span><span class="font-bold">{{ queryDetailResult.percentage }}%</span></span>
-              <span><span class="text-gray-500">时间：</span><span class="font-bold">{{ formatTime(queryDetailResult.created_at) }}</span></span>
-            </div>
-          </div>
-          <div v-if="queryDetailResult.details && queryDetailResult.details.length > 0" class="space-y-3">
-            <div v-for="(d, idx) in queryDetailResult.details" :key="idx" class="p-4 rounded-2xl border-2 transition-all" :class="d.is_correct ? 'border-success/30 bg-success/5' : 'border-danger/30 bg-danger/5'">
-              <div class="flex items-start justify-between mb-2">
-                <div class="flex-1">
-                  <span class="text-xs font-bold text-gray-400 mr-2">{{ idx + 1 }}.</span>
-                  <span class="text-sm font-bold text-gray-800">{{ d.title || '题目 ' + d.q_id }}</span>
-                </div>
-                <span class="text-xs px-2.5 py-1 rounded-full font-bold ml-2 shrink-0" :class="d.is_correct ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger'">{{ d.is_correct ? '正确' : '错误' }}</span>
-              </div>
-              <div class="grid grid-cols-1 gap-2 text-sm pl-5">
-                <div><span class="text-gray-500">你的答案：</span><span class="font-bold break-all" :class="d.is_correct ? 'text-success' : 'text-danger'">{{ formatAnswerDisplay(d.user_answer) || '(未作答)' }}</span></div>
-                <div><span class="text-gray-500">正确答案：</span><span class="font-bold text-success break-all">{{ formatAnswerDisplay(d.correct_answer) || '-' }}</span></div>
-                <div v-if="d.key_points"><span class="text-gray-500">解析：</span><span class="text-gray-600 break-all whitespace-pre-wrap">{{ d.key_points }}</span></div>
-                <div v-if="d.feedback"><span class="text-gray-500">反馈：</span><span class="text-gray-600 break-all">{{ d.feedback }}</span></div>
-              </div>
-            </div>
-          </div>
-          <div v-else class="text-center text-gray-400 py-8">暂无答题明细</div>
-        </div>
-      </div>
-    </Transition>
-
+    <ResultDetail :result="queryDetailResult" @close="queryDetailResult = null" />
     <BottomNav active="mine" :uid="uid" />
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, inject } from 'vue'
+import { ref, computed, onMounted, inject } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { BookOpenIcon, UserIcon, LogoutIcon, CheckCircleIcon } from 'naive-icons-vue'
 import { useExamStore } from '../stores/exam.js'
+import AppHeader from '../components/AppHeader.vue'
 import BottomNav from '../components/BottomNav.vue'
-
-// 统一入口（培训师系统 v2）
-const PORTAL_URL = 'http://192.168.100.117:5000/portal-v2'
+import ResultDetail from '../components/ResultDetail.vue'
 
 const router = useRouter()
 const route = useRoute()
 const store = useExamStore()
 const showToast = inject('showToast')
-
 const uid = ref('')
 const userName = ref('')
 const applyPackages = ref([])
-const menuOpen = ref(false)
 const results = ref(null)
 const queryDetailResult = ref(null)
+const loading = ref(true)
+const showHelp = ref(false)
+const showContact = ref(false)
+const completedCount = computed(() => applyPackages.value.reduce((sum, pkg) => sum + (pkg.completed || 0), 0))
+const activatedCount = computed(() => applyPackages.value.filter(pkg => pkg.app?.status === 'approved').length)
+const trainerActivated = computed(() => applyPackages.value.some(pkg => pkg.key === 'trainer' && pkg.app?.status === 'approved'))
 
 async function loadAll() {
+  loading.value = true
   try {
-    const [homeRes, statusRes, resultsRes] = await Promise.all([
-      fetch(`/api/learn/home?uid=${encodeURIComponent(uid.value)}`).then(r => r.json()),
-      fetch(`/api/apply/status?uid=${encodeURIComponent(uid.value)}`).then(r => r.json()),
-      fetch(`/api/results/by-uid?uid=${encodeURIComponent(uid.value)}`).then(r => r.json()),
+    const [homeResponse, statusResponse, resultsResponse] = await Promise.all([
+      fetch(`/api/learn/home?uid=${encodeURIComponent(uid.value)}`).then(response => response.json()),
+      fetch(`/api/apply/status?uid=${encodeURIComponent(uid.value)}`).then(response => response.json()),
+      fetch(`/api/results/by-uid?uid=${encodeURIComponent(uid.value)}`).then(response => response.json()),
     ])
-    const pkgs = homeRes.success ? homeRes.data.packages : []
-    const apps = statusRes.success ? statusRes.data : {}
-    results.value = resultsRes.success ? resultsRes.data : []
-    applyPackages.value = pkgs.map((p) => {
-      const es = p.exam_status || {}
-      const passed = es.status === 'passed'
-      const app = apps[p.key] || null
-      const activated = app && app.status === 'approved'
+    const packages = homeResponse.success ? homeResponse.data.packages : []
+    const applications = statusResponse.success ? statusResponse.data : {}
+    results.value = resultsResponse.success ? resultsResponse.data : []
+    applyPackages.value = packages.map(pkg => {
+      const examStatus = pkg.exam_status || {}
+      const passed = examStatus.status === 'passed'
+      const app = applications[pkg.key] || null
+      const activated = app?.status === 'approved'
       let btnText = '申请资质'
       let canApply = false
       if (activated) btnText = '已激活'
-      else if (app && app.status === 'pending') btnText = '审核中'
-      else if (passed) { canApply = true; btnText = app && app.status === 'rejected' ? '重新申请' : '申请资质' }
+      else if (app?.status === 'pending') btnText = '审核中'
+      else if (passed) { canApply = true; btnText = app?.status === 'rejected' ? '重新申请' : '申请资质' }
       const steps = [
-        { label: `课程 ${p.completed_courses}/${p.total_courses}`, done: p.all_completed, active: !p.all_completed },
-        { label: passed ? `考试 ${es.percentage}分` : '考试', done: passed, active: p.all_completed && !passed },
-        { label: activated ? '已通过' : app && app.status === 'pending' ? '审核中' : '申请', done: Boolean(app && (app.status === 'pending' || activated)), active: passed && !app },
+        { label: `课程 ${pkg.completed_courses}/${pkg.total_courses}`, done: pkg.all_completed, active: !pkg.all_completed },
+        { label: passed ? `考试 ${examStatus.percentage}分` : '考试', done: passed, active: pkg.all_completed && !passed },
+        { label: activated ? '已通过' : app?.status === 'pending' ? '审核中' : '申请', done: Boolean(app && (app.status === 'pending' || activated)), active: passed && !app },
         { label: '激活', done: activated, active: false },
       ]
-      return { key: p.key, name: p.name, passed, percentage: es.percentage, app, canApply, btnText, steps }
+      return { key: pkg.key, name: pkg.name, app, canApply, btnText, steps, completed: pkg.completed_courses }
     })
-  } catch (e) { /* 忽略 */ }
+  } catch (error) { showToast('数据读取失败，请稍后重试', 'error') } finally { loading.value = false }
 }
-
 async function applyFor(pkg) {
-  if (!pkg.canApply) return
-  if (!confirm(`确认申请「${pkg.name}」资质？管理员审核通过后即激活`)) return
+  if (!pkg.canApply || !confirm(`确认申请「${pkg.name}」资质？管理员审核通过后即激活`)) return
   try {
-    const res = await fetch('/api/apply', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ uid: uid.value, nickname: userName.value, package_key: pkg.key }),
-    })
-    const data = await res.json()
-    if (data.success) {
-      showToast('申请已提交，请等待审核', 'success')
-      loadAll()
-    } else {
-      showToast(data.error || '申请失败', 'error')
-    }
-  } catch (e) {
-    showToast('网络错误，请稍后重试', 'error')
-  }
+    const response = await fetch('/api/apply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ uid: uid.value, nickname: userName.value, package_key: pkg.key }) })
+    const data = await response.json()
+    if (data.success) { showToast('申请已提交，请等待审核', 'success'); loadAll() }
+    else showToast(data.error || '申请失败', 'error')
+  } catch (error) { showToast('网络错误，请稍后重试', 'error') }
 }
-
 async function showQueryDetail(result) {
   try {
-    const res = await fetch(`/api/results/${result.id}`)
-    const data = await res.json()
+    const response = await fetch(`/api/results/${result.id}`)
+    const data = await response.json()
     queryDetailResult.value = data.success ? data.data : result
-  } catch (err) {
-    queryDetailResult.value = result
-  }
+  } catch (error) { queryDetailResult.value = result }
 }
-
-function formatAnswerDisplay(ans) {
-  if (typeof ans === 'object' && ans !== null) {
-    return Object.entries(ans).map(([k, v]) => `空${k}:${v}`).join(' ')
-  }
-  return String(ans)
+function formatTime(value) {
+  if (!value) return ''
+  const date = new Date(value)
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
 }
-
-function formatTime(iso) {
-  if (!iso) return ''
-  const d = new Date(iso)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
-}
-
-function goPortal() {
-  location.href = PORTAL_URL
-}
-
+function goBinding() { if (trainerActivated.value) location.href = `http://${location.hostname}:5000/portal` }
 function logout() {
   localStorage.removeItem('learn_user')
   store.setUserInfo('', '')
-  location.href = PORTAL_URL
+  router.push('/')
 }
-
 onMounted(() => {
   let name = store.userName
   let id = store.userPhone
-  // 支持 URL 带 uid 移交身份
   if (route.query.uid) {
     id = String(route.query.uid)
     if (route.query.nickname) name = String(route.query.nickname)
     store.setUserInfo(name, id)
-    try { localStorage.setItem('learn_user', JSON.stringify({ name, uid: id })) } catch (e) { /* ignore */ }
+    localStorage.setItem('learn_user', JSON.stringify({ name, uid: id }))
   }
   if (!id) {
     try {
       const saved = JSON.parse(localStorage.getItem('learn_user') || 'null')
-      if (saved && saved.uid) {
-        name = saved.name
-        id = saved.uid
-        store.setUserInfo(name, id)
-      }
-    } catch (e) { /* ignore */ }
+      if (saved?.uid) { name = saved.name; id = saved.uid; store.setUserInfo(name, id) }
+    } catch (error) { /* 使用登录入口兜底 */ }
   }
-  if (!id) {
-    router.push('/')
-    return
-  }
+  if (!id) { router.push('/'); return }
   userName.value = name
   uid.value = id
   loadAll()
@@ -267,23 +171,50 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.glass-card {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(40px) saturate(180%);
-  -webkit-backdrop-filter: blur(40px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
-  border-radius: 1.5rem;
-}
-.mine-hero {
-  background: linear-gradient(135deg, #f9a8d4 0%, #f6b26b 60%, #f5b301 100%);
-  border-radius: 0 0 28px 28px;
-}
-.glass-soft {
-  background: rgba(247, 243, 252, 0.85);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-}
-.fade-scale-enter-active, .fade-scale-leave-active { transition: all 0.25s ease; }
-.fade-scale-enter-from, .fade-scale-leave-to { opacity: 0; transform: scale(0.95); }
+.mine-profile { margin: 12px 16px 24px; padding: 22px; border-radius: 20px; background: #2f2118; color: #fff9ed; box-shadow: 0 16px 36px rgba(47,33,24,.14); }
+.mine-profile-user { display: flex; align-items: center; gap: 14px; }
+.mine-profile-user img { width: 58px; height: 58px; border-radius: 16px; }
+.mine-profile-user h1 { margin: 0 0 4px; font-size: 24px; }
+.mine-profile-user p { margin: 0; color: #d8cabe; font-size: 12px; }
+.qualification-list { margin: 0 16px 24px; padding: 4px 18px; border: 1px solid var(--portal-border); border-radius: 16px; background: var(--portal-surface); }
+.qualification-item { padding: 16px 0; border-bottom: 1px solid var(--portal-border); }
+.qualification-item:last-child { border-bottom: 0; }
+.qualification-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.qualification-head strong { font-size: 14px; }
+.qualification-head button { min-height: 36px; padding: 0; border: 0; background: transparent; color: var(--portal-muted); font-size: 11px; font-weight: 800; }
+.qualification-head button.can-apply { min-height: 34px; padding: 0 11px; border-radius: 10px; background: var(--portal-primary); color: #fffaf2; }
+.mini-steps { display: grid; grid-template-columns: repeat(4,1fr); gap: 4px; margin-top: 14px; }
+.mini-step { color: var(--portal-muted); font-size: 10px; text-align: center; }
+.mini-step i { display: grid; width: 24px; height: 24px; margin: 0 auto 5px; border-radius: 50%; background: #f0ebe2; color: var(--portal-muted); place-items: center; font-style: normal; font-size: 10px; font-weight: 800; }
+.mini-step.done { color: #20543d; }
+.mini-step.done i { background: #e0eee5; color: #20543d; }
+.mini-step.active { color: var(--portal-primary); font-weight: 800; }
+.mini-step.active i { background: #f9e8bd; color: var(--portal-primary); }
+.qualification-note { margin: 12px 0 0; color: var(--portal-muted); font-size: 10px; line-height: 1.6; }
+.qualification-note.rejected { color: #b54a42; }
+.qualification-empty { padding: 24px 0; color: var(--portal-muted); text-align: center; }
+.learning-stats { display: grid; grid-template-columns: repeat(3,1fr); margin: 0 16px 18px; padding: 14px 0; border-top: 1px solid var(--portal-border); border-bottom: 1px solid var(--portal-border); text-align: center; }
+.learning-stats strong { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+.learning-stats small { display: block; margin-top: 3px; color: var(--portal-muted); font-size: 10px; }
+.result-list { margin: 0 16px 24px; padding: 4px 18px; border: 1px solid var(--portal-border); border-radius: 16px; background: var(--portal-surface); }
+.result-row { display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: 12px; width: 100%; padding: 14px 0; border: 0; border-bottom: 1px solid var(--portal-border); background: transparent; color: var(--portal-text); align-items: center; text-align: left; }
+.result-row:last-child { border-bottom: 0; }
+.result-row strong { display: block; font-size: 13px; }
+.result-row small { display: block; margin-top: 4px; color: var(--portal-muted); font-size: 10px; }
+.result-score { font-size: 15px; font-weight: 800; white-space: nowrap; }
+.result-arrow { color: var(--portal-muted); }
+.binding-preview { display: flex; margin: 0 16px 26px; padding: 17px; border: 1px solid var(--portal-border); border-radius: 15px; background: #f0ebe2; align-items: center; justify-content: space-between; gap: 14px; }
+.binding-preview strong { display: block; font-size: 13px; }
+.binding-preview p { margin: 4px 0 0; color: var(--portal-muted); font-size: 10px; line-height: 1.5; }
+.binding-preview button { flex-shrink: 0; min-height: 36px; padding: 0 11px; font-size: 11px; }
+.service-menu { margin: 0 16px 16px; overflow: hidden; border: 1px solid var(--portal-border); border-radius: 16px; background: var(--portal-surface); }
+.service-menu button { display: flex; width: 100%; min-height: 60px; padding: 0 16px; border: 0; border-bottom: 1px solid var(--portal-border); background: transparent; color: var(--portal-text); align-items: center; justify-content: space-between; text-align: left; }
+.service-menu button:last-child { border-bottom: 0; }
+.service-menu button > span:first-child { display: flex; align-items: center; gap: 10px; }
+.service-menu .account-danger { color: #b54a42; }
+.help-copy p { margin: 0 0 15px; color: var(--portal-muted); font-size: 13px; line-height: 1.8; }
+.help-copy strong { display: block; color: var(--portal-text); }
+.contact-tip { color: var(--portal-muted); font-size: 12px; }
+.passed { color: #20543d; }
+.failed { color: #b54a42; }
 </style>
