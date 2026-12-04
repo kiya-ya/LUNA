@@ -30,7 +30,7 @@ function open(key) {
   else if (key === 'learn') router.push('/learn')
   else if (key === 'exam') router.push({ path: '/exam-center', query: props.uid ? { uid: props.uid } : {} })
   else if (key === 'mine') router.push('/mine')
-  else if (key === 'binding') location.href = `http://${location.hostname}:5000/portal`
+  else if (key === 'binding') router.push('/binding')
 }
 </script>
 

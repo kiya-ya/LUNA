@@ -103,7 +103,7 @@ function openCourse(course) {
   if (course.locked) return
   router.push(`/learn/course/${course.id}`)
 }
-function goBinding() { location.href = `http://${location.hostname}:5000/portal` }
+function goBinding() { router.push('/binding') }
 
 async function load() {
   loading.value = true

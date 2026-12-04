@@ -2116,6 +2116,47 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  if (pathname === '/api/learn/login' && req.method === 'POST') {
+    parseBody(req, (err, body) => {
+      if (err) {
+        res.writeHead(400);
+        res.end(JSON.stringify({ ok: false, msg: 'Invalid JSON body' }));
+        return;
+      }
+      const trainerBase = process.env.TRAINER_INTERNAL_URL || 'http://127.0.0.1:5000';
+      fetch(`${trainerBase}/api/portal/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': getClientIp(req) },
+        body: JSON.stringify({ uid: body.uid, password: body.password, nickname: body.nickname }),
+        signal: AbortSignal.timeout(12000),
+      }).then(async response => {
+        const cookies = response.headers.getSetCookie();
+        if (cookies.length) res.setHeader('Set-Cookie', cookies);
+        res.writeHead(response.status);
+        res.end(await response.text());
+      }).catch(error => {
+        res.writeHead(502);
+        res.end(JSON.stringify({ ok: false, msg: `统一登录服务连接失败：${error.message}` }));
+      });
+    });
+    return;
+  }
+
+  if (pathname === '/api/learn/session' && req.method === 'GET') {
+    const trainerBase = process.env.TRAINER_INTERNAL_URL || 'http://127.0.0.1:5000';
+    fetch(`${trainerBase}/api/portal/me`, {
+      headers: { Cookie: req.headers.cookie || '' },
+      signal: AbortSignal.timeout(5000),
+    }).then(async response => {
+      res.writeHead(response.status);
+      res.end(await response.text());
+    }).catch(error => {
+      res.writeHead(502);
+      res.end(JSON.stringify({ ok: false, msg: `登录状态读取失败：${error.message}` }));
+    });
+    return;
+  }
+
   // 学习首页数据：两个课包 + 进度 + 考试状态 + 成绩记录
   if (pathname === '/api/learn/home' && req.method === 'GET') {
     const uid = query.uid || '';
